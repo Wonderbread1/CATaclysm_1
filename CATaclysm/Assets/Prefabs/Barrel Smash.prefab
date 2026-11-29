@@ -279,8 +279,13 @@ MonoBehaviour:
   destructionDelay: 0.5
   bandagePrefab: {fileID: 578318313241991580, guid: b5cf4cafb40eb0745b096525812095a2, type: 3}
   tntPrefab: {fileID: 4965255981670639244, guid: b739669e73b2bfd45a0e8e5720661c8c, type: 3}
+  antidotePrefab: {fileID: 4697665450619651462, guid: 000cfeb79c519be4faabdf3a44e762f8, type: 3}
+  backpackPrefab: {fileID: 4113266981645649246, guid: 0fc21ce14cc3f3740ac099227188a0e2, type: 3}
+  guaranteedTNTDrop: 0
   bandageChance: 41.5
   tntChance: 20.1
+  antidoteChance: 15
+  backpackChance: 66.3
 --- !u!4 &5409558582583772134 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7878350319992209165, guid: f5950cdea3c785f4fab3352fa16306f4, type: 3}

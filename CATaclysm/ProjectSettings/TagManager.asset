@@ -12,6 +12,8 @@ TagManager:
   - Rock
   - TNT
   - Bandage
+  - Antidote
+  - Backpack
   layers:
   - Default
   - TransparentFX

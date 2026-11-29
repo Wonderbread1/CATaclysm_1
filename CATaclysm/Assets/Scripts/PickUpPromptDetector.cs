@@ -51,6 +51,9 @@ public class PickupPromptDetector : MonoBehaviour
 
         float closestKeyDistance = interactionRange;
 
+        //NEW: Track Nearest Consumable
+        float closestConsumableDistance = interactionRange;
+
         // Detect Level 1 keys, Level 3 keys, and other items.
         ItemPopOut[] items = FindObjectsByType<ItemPopOut>(
             FindObjectsSortMode.None
@@ -89,12 +92,17 @@ public class PickupPromptDetector : MonoBehaviour
                 // Preserve Bandage/TNT proximity prompts.
                 itemNearby = true;
 
-                // ADDED: Detect consumables by tag
+                //NEW: Detect All Four Pickup Types
+                //Includes our new Antidote and Backpack.
                 if (item.CompareTag("TNT") ||
-                    item.CompareTag("Bandage"))
+                    item.CompareTag("Bandage") ||
+                    item.CompareTag("Antidote") ||
+                    item.CompareTag("Backpack"))
                 {
-                    if (nearbyConsumable == null)
+                    //NEW: Prefer The Closest Pickup
+                    if (distance <= closestConsumableDistance)
                     {
+                        closestConsumableDistance = distance;
                         nearbyConsumable = item.gameObject;
                     }
                 }
@@ -239,8 +247,6 @@ public class PickupPromptDetector : MonoBehaviour
         // Wait for E to be pressed.
         if (!Input.GetKeyDown(KeyCode.E))
         {
-
-
             // Collect Level 1 or Level 3 keys.
             if (nearbyKey != null && keyInventory != null)
             {
@@ -270,6 +276,7 @@ public class PickupPromptDetector : MonoBehaviour
         }
 
         // ADDED: Collect TNT and bandages
+        //NEW: Also Collect Antidotes and Backpacks
         else if (nearbyConsumable != null &&
                  itemInventory != null)
         {
@@ -284,7 +291,21 @@ public class PickupPromptDetector : MonoBehaviour
                 collected = itemInventory.CollectBandage();
             }
 
+            //NEW: Collect Antidote
+            else if (nearbyConsumable.CompareTag("Antidote"))
+            {
+                collected = itemInventory.CollectAntidote();
+            }
+
+            //NEW: Collect Backpack
+            //Immediately adds another inventory box.
+            else if (nearbyConsumable.CompareTag("Backpack"))
+            {
+                collected = itemInventory.CollectBackpack();
+            }
+
             // Only remove the item if inventory has room.
+            //NEW: Backpacks do not require an empty slot.
             if (collected)
             {
                 Destroy(nearbyConsumable.gameObject);

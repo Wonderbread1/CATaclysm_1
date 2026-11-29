@@ -11,15 +11,24 @@ public class BarrelBreakHandler : MonoBehaviour
     [Header("Item Drops")]
     public GameObject bandagePrefab;
     public GameObject tntPrefab;
+    public GameObject antidotePrefab;
+    public GameObject backpackPrefab;
 
     [Header("Guaranteed Drops")]
     public bool guaranteedTNTDrop = false;
 
+    [Header("Drop Chances")]
     [Range(0f, 100f)]
     public float bandageChance = 30f;
 
     [Range(0f, 100f)]
     public float tntChance = 10f;
+
+    [Range(0f, 100f)]
+    public float antidoteChance = 15f;
+
+    [Range(0f, 100f)]
+    public float backpackChance = 5f;
 
     private bool isBreaking = false;
 
@@ -84,9 +93,24 @@ public class BarrelBreakHandler : MonoBehaviour
             float roll = Random.Range(0f, 100f);
 
             if (roll < tntChance)
+            {
                 itemToDrop = tntPrefab;
+            }
             else if (roll < tntChance + bandageChance)
+            {
                 itemToDrop = bandagePrefab;
+            }
+            else if (roll <
+                tntChance + bandageChance + antidoteChance)
+            {
+                itemToDrop = antidotePrefab;
+            }
+            else if (roll <
+                tntChance + bandageChance +
+                antidoteChance + backpackChance)
+            {
+                itemToDrop = backpackPrefab;
+            }
         }
 
         if (itemToDrop == null)
