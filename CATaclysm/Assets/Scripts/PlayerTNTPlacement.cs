@@ -19,6 +19,11 @@ public class PlayerTNTPlacement : MonoBehaviour
 
     private void Update()
     {
+        // NEW: Prevent TNT placement while the
+        // level-up menu is open.
+        if (LevelUpManager.IsLevelUpMenuOpen)
+            return;
+
         if (!Input.GetKeyDown(placementKey))
             return;
 

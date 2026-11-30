@@ -77,6 +77,11 @@ public class PlayerAnimation : MonoBehaviour
 
     private void Update()
     {
+        // NEW: Ignore directional input while the
+        // level-up menu is open.
+        if (LevelUpManager.IsLevelUpMenuOpen)
+            return;
+
         if (playerAtk != null && playerAtk.isAtk)
             return;
 

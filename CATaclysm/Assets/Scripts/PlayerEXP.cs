@@ -4,26 +4,33 @@ using System;
 
 public class PlayerEXP : MonoBehaviour
 {
-    //NEW: Player Level
+    // Player Level
     [Header("Player Level")]
     public int currentLevel = 1;
 
-    //NEW: Experience Tracking
+    // Experience Tracking
     [Header("Experience")]
     public int currentEXP = 0;
     public int requiredEXP = 50;
 
-    //NEW: Level Scaling
+    // Level Scaling
     [Header("Level Scaling")]
     public float expMultiplier = 1.2f;
 
-    //NEW: Notify UI When EXP Changes
+    // NEW: Available Level-Up Upgrades
+    [Header("Level Up Upgrades")]
+    public int unspentLevelUps = 0;
+
+    // Notify UI When EXP Changes
     public event Action OnEXPChanged;
 
-    //NEW: Notify Other Systems When Leveling Up
+    // Notify Other Systems When Leveling Up
     public event Action OnLevelUp;
 
-    //NEW: Collect Experience
+    // NEW: Notify UI When Upgrade Points Change
+    public event Action OnUpgradesChanged;
+
+    // Collect Experience
     public void AddEXP(int amount)
     {
         if (amount <= 0)
@@ -33,7 +40,7 @@ public class PlayerEXP : MonoBehaviour
 
         Debug.Log("Collected " + amount + " EXP!");
 
-        //NEW: Check For Level Ups
+        // Check For Level Ups
         while (currentEXP >= requiredEXP)
         {
             LevelUp();
@@ -42,7 +49,7 @@ public class PlayerEXP : MonoBehaviour
         OnEXPChanged?.Invoke();
     }
 
-    //NEW: Increase Player Level
+    // Increase Player Level
     private void LevelUp()
     {
         currentEXP -= requiredEXP;
@@ -55,17 +62,48 @@ public class PlayerEXP : MonoBehaviour
             )
         );
 
+        // NEW: Earn one upgrade point
+        unspentLevelUps++;
+
         Debug.Log(
             "LEVEL UP! Current Level: " +
-            currentLevel
+            currentLevel +
+            " | Available Upgrades: " +
+            unspentLevelUps
         );
 
-        //NEW: Health/Stamina upgrade menu
-        //will connect to this event later.
         OnLevelUp?.Invoke();
+        OnUpgradesChanged?.Invoke();
     }
 
-    //NEW: Get Experience Bar Progress
+    // NEW: Check Whether An Upgrade Is Available
+    public bool HasAvailableUpgrade()
+    {
+        return unspentLevelUps > 0;
+    }
+
+    // NEW: Spend One Upgrade Point
+    public bool SpendUpgradePoint()
+    {
+        if (unspentLevelUps <= 0)
+            return false;
+
+        unspentLevelUps--;
+
+        Debug.Log(
+            "Upgrade selected! Remaining: " +
+            unspentLevelUps
+        );
+
+        OnUpgradesChanged?.Invoke();
+
+        // Refresh the arrow after spending an upgrade
+        OnEXPChanged?.Invoke();
+
+        return true;
+    }
+
+    // Get Experience Progress
     public float GetEXPProgress()
     {
         if (requiredEXP <= 0)

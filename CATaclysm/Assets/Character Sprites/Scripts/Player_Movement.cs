@@ -69,6 +69,11 @@ public class Player_Movement : MonoBehaviour
 
     private void Update()
     {
+        // NEW: Ignore movement input while the
+        // level-up menu is open.
+        if (LevelUpManager.IsLevelUpMenuOpen)
+            return;
+
         // Stop movement while attacking.
         if (playerAtk != null && playerAtk.isAtk)
             return;
