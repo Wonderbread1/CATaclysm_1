@@ -10,8 +10,6 @@ public class PickupPromptDetector : MonoBehaviour
     public GameObject interactionPrompt;
 
     private PlayerKeyInventory keyInventory;
-
-    // ADDED: Consumable inventory
     private PlayerItemInventory itemInventory;
 
     private DoorInteraction nearbyDoor;
@@ -20,8 +18,6 @@ public class PickupPromptDetector : MonoBehaviour
 
     private GameObject nearbyKey;
     private ObjectiveKeyPickup nearbyObjectiveKey;
-
-    // ADDED: Nearby consumable pickup
     private GameObject nearbyConsumable;
 
     public InventoryManager inventoryManager;
@@ -29,10 +25,7 @@ public class PickupPromptDetector : MonoBehaviour
     private void Start()
     {
         keyInventory = GetComponent<PlayerKeyInventory>();
-
-        // ADDED
         itemInventory = GetComponent<PlayerItemInventory>();
-
         inventoryManager = GetComponent<InventoryManager>();
     }
 
@@ -45,22 +38,23 @@ public class PickupPromptDetector : MonoBehaviour
         nearbyReturnDoor = null;
         nearbyKey = null;
         nearbyObjectiveKey = null;
-
-        // ADDED
         nearbyConsumable = null;
 
         float closestKeyDistance = interactionRange;
-
-        //NEW: Track Nearest Consumable
         float closestConsumableDistance = interactionRange;
 
-        // Detect Level 1 keys, Level 3 keys, and other items.
+        // Detect items that have a pop-out component.
         ItemPopOut[] items = FindObjectsByType<ItemPopOut>(
             FindObjectsSortMode.None
         );
 
         foreach (ItemPopOut item in items)
         {
+            // NEW: EXP orbs are collected automatically.
+            // They should never display the E prompt.
+            if (item.GetComponent<EXPPickup>() != null)
+                continue;
+
             float distance = Vector2.Distance(
                 transform.position,
                 item.transform.position
@@ -89,22 +83,23 @@ public class PickupPromptDetector : MonoBehaviour
             }
             else
             {
-                // Preserve Bandage/TNT proximity prompts.
-                itemNearby = true;
-
-                //NEW: Detect All Four Pickup Types
-                //Includes our new Antidote and Backpack.
-                if (item.CompareTag("TNT") ||
+                // NEW: Only show E for supported
+                // consumable pickups.
+                bool isConsumable =
+                    item.CompareTag("TNT") ||
                     item.CompareTag("Bandage") ||
                     item.CompareTag("Antidote") ||
-                    item.CompareTag("Backpack"))
+                    item.CompareTag("Backpack");
+
+                if (!isConsumable)
+                    continue;
+
+                itemNearby = true;
+
+                if (distance <= closestConsumableDistance)
                 {
-                    //NEW: Prefer The Closest Pickup
-                    if (distance <= closestConsumableDistance)
-                    {
-                        closestConsumableDistance = distance;
-                        nearbyConsumable = item.gameObject;
-                    }
+                    closestConsumableDistance = distance;
+                    nearbyConsumable = item.gameObject;
                 }
             }
         }
@@ -153,7 +148,7 @@ public class PickupPromptDetector : MonoBehaviour
             }
         }
 
-        // Detect return doors using their own interaction range.
+        // Detect return doors.
         ReturnDoor[] returnDoors =
             FindObjectsByType<ReturnDoor>(
                 FindObjectsSortMode.None
@@ -169,7 +164,7 @@ public class PickupPromptDetector : MonoBehaviour
             }
         }
 
-        // Detect the main objective key on its podium.
+        // Detect the main objective key.
         ObjectiveKeyPickup[] objectiveKeys =
             FindObjectsByType<ObjectiveKeyPickup>(
                 FindObjectsSortMode.None
@@ -193,12 +188,10 @@ public class PickupPromptDetector : MonoBehaviour
             }
         }
 
-        // Check Level 1 key inventory.
         bool hasLevel1Key =
             keyInventory != null &&
             keyInventory.hasLevel1Key;
 
-        // Check Level 1 and Level 2 door interactions.
         bool canUseRegularDoor = false;
 
         if (nearbyDoor != null)
@@ -216,7 +209,6 @@ public class PickupPromptDetector : MonoBehaviour
             }
         }
 
-        // Check Level 3 door interactions.
         bool canUseThreeKeyDoor =
             nearbyThreeKeyDoor != null &&
             keyInventory != null &&
@@ -224,12 +216,11 @@ public class PickupPromptDetector : MonoBehaviour
                 keyInventory.hasLevel3Key ? 1 : 0
             );
 
-        // Check return doorway interactions.
         bool canUseReturnDoor =
             nearbyReturnDoor != null &&
             nearbyReturnDoor.CanInteract(keyInventory);
 
-        // Display E when an interaction is available.
+        // Show E only for valid interactions.
         bool showPrompt =
             itemNearby ||
             nearbyKey != null ||
@@ -244,10 +235,9 @@ public class PickupPromptDetector : MonoBehaviour
             interactionPrompt.SetActive(showPrompt);
         }
 
-        // Wait for E to be pressed.
+        // Preserve existing key collection behavior.
         if (!Input.GetKeyDown(KeyCode.E))
         {
-            // Collect Level 1 or Level 3 keys.
             if (nearbyKey != null && keyInventory != null)
             {
                 if (nearbyKey.CompareTag("Level1Key"))
@@ -264,7 +254,6 @@ public class PickupPromptDetector : MonoBehaviour
                 }
             }
         }
-        // Collect the main objective key.
         else if (nearbyObjectiveKey != null &&
                  keyInventory != null)
         {
@@ -274,9 +263,6 @@ public class PickupPromptDetector : MonoBehaviour
 
             Destroy(nearbyObjectiveKey.gameObject);
         }
-
-        // ADDED: Collect TNT and bandages
-        //NEW: Also Collect Antidotes and Backpacks
         else if (nearbyConsumable != null &&
                  itemInventory != null)
         {
@@ -290,29 +276,20 @@ public class PickupPromptDetector : MonoBehaviour
             {
                 collected = itemInventory.CollectBandage();
             }
-
-            //NEW: Collect Antidote
             else if (nearbyConsumable.CompareTag("Antidote"))
             {
                 collected = itemInventory.CollectAntidote();
             }
-
-            //NEW: Collect Backpack
-            //Immediately adds another inventory box.
             else if (nearbyConsumable.CompareTag("Backpack"))
             {
                 collected = itemInventory.CollectBackpack();
             }
 
-            // Only remove the item if inventory has room.
-            //NEW: Backpacks do not require an empty slot.
             if (collected)
             {
                 Destroy(nearbyConsumable.gameObject);
             }
         }
-
-        // Insert a key or open the Level 3 door.
         else if (canUseThreeKeyDoor)
         {
             bool consumedKey = nearbyThreeKeyDoor.Interact(
@@ -324,14 +301,10 @@ public class PickupPromptDetector : MonoBehaviour
                 keyInventory.UseLevel3Key();
             }
         }
-
-        // Level 1 and Level 2 door interactions.
         else if (canUseRegularDoor)
         {
             nearbyDoor.Interact(true);
         }
-
-        // Return to the previous level.
         else if (canUseReturnDoor)
         {
             nearbyReturnDoor.Interact(keyInventory);

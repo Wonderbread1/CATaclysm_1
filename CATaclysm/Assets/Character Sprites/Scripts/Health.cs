@@ -74,10 +74,14 @@ public class Health : MonoBehaviour
         }
     }
 
- 
-
     void Die()
     {
+        // NEW: Prevent death logic from running twice
+        if (isDead)
+            return;
+
+        isDead = true;
+
         Debug.Log(gameObject.name + " has died.");
 
         PlayerDeathRestart restart =
@@ -85,13 +89,22 @@ public class Health : MonoBehaviour
 
         if (restart != null)
         {
+            // Player death: restart level
             restart.RestartLevel();
         }
         else
         {
+            // NEW: Drop EXP if this enemy has EnemyEXPDrop
+            EnemyEXPDrop expDrop =
+                GetComponent<EnemyEXPDrop>();
+
+            if (expDrop != null)
+            {
+                expDrop.DropEXP();
+            }
+
+            // Destroy defeated enemy
             Destroy(gameObject);
         }
-
-        isDead = true;
     }
 }

@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 2025621545129890902}
   - component: {fileID: 1563242690206898245}
   - component: {fileID: 4630060305750147563}
+  - component: {fileID: 307686952707184489}
   m_Layer: 10
   m_Name: Bat_Sprite
   m_TagString: Enemy
@@ -147,6 +148,11 @@ MonoBehaviour:
   followThrough_speed: 1.6
   attack_dis: 0.01
   followThrough_dis: 1
+  roamSpeed: 1.5
+  roamDistance: 3
+  lightAvoidancePadding: 0.15
+  lightWaitTime: 3
+  borderStoppingDistance: 0.12
   damage: 1
 --- !u!50 &2025621545129890902
 Rigidbody2D:
@@ -236,3 +242,21 @@ MonoBehaviour:
   maxHealth: 1.5
   curr_Health: 0
   hearts: []
+--- !u!114 &307686952707184489
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6866376007568493354}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 057fbb1923e09204db7fd0829fe996a3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyEXPDrop
+  greenEXPPrefab: {fileID: 901564338892252168, guid: e0de362e7ec68034e9c158dbc4b9b13c, type: 3}
+  goldEXPPrefab: {fileID: 3035645428011396292, guid: f5de132262553a548859a1e9fb7bee40, type: 3}
+  blueEXPPrefab: {fileID: 5992885999936925487, guid: 9504ea49bb63a3e4495779c4b2a2538b, type: 3}
+  minEXP: 2
+  maxEXP: 5
+  scatterRadius: 0.35

@@ -3,37 +3,77 @@ using UnityEngine;
 
 public class EnemyEXPDrop : MonoBehaviour
 {
-    //NEW: Enemy EXP Drop Settings
-    [Header("Enemy EXP Drops")]
-    public GameObject expPrefab;
+    [Header("EXP Orb Prefabs")]
+    public GameObject greenEXPPrefab;
+    public GameObject goldEXPPrefab;
+    public GameObject blueEXPPrefab;
 
-    //NEW: Number Of Orbs Dropped
-    public int dropCount = 1;
+    [Header("Enemy EXP Reward")]
+    [Min(0)] public int minEXP = 5;
+    [Min(0)] public int maxEXP = 5;
 
-    //NEW: Drop Scatter Distance
-    public float scatterRadius = 0.35f;
+    [Header("Drop Scatter")]
+    [Min(0f)] public float scatterRadius = 0.35f;
 
-    //NEW: Prevent Duplicate Drops
     private bool hasDropped = false;
 
-    //NEW: Spawn EXP When Enemy Dies
+    // Spawn EXP when the enemy dies
     public void DropEXP()
     {
         if (hasDropped)
             return;
 
-        if (expPrefab == null)
+        if (greenEXPPrefab == null ||
+            goldEXPPrefab == null ||
+            blueEXPPrefab == null)
         {
             Debug.LogWarning(
-                "EnemyEXPDrop: No EXP prefab assigned!"
+                "EnemyEXPDrop: Missing EXP orb prefabs on " +
+                gameObject.name
             );
             return;
         }
 
         hasDropped = true;
 
-        //NEW: Create EXP Orbs
-        for (int i = 0; i < dropCount; i++)
+        // Roll a random EXP reward
+        int minimum = Mathf.Max(0, minEXP);
+        int maximum = Mathf.Max(minimum, maxEXP);
+
+        int totalEXP = Random.Range(
+            minimum,
+            maximum + 1
+        );
+
+        int remainingEXP = totalEXP;
+
+        // Blue = 10 EXP
+        int blueCount = remainingEXP / 10;
+        remainingEXP %= 10;
+
+        // Gold = 5 EXP
+        int goldCount = remainingEXP / 5;
+        remainingEXP %= 5;
+
+        // Green = 1 EXP
+        int greenCount = remainingEXP;
+
+        SpawnOrbs(blueEXPPrefab, blueCount);
+        SpawnOrbs(goldEXPPrefab, goldCount);
+        SpawnOrbs(greenEXPPrefab, greenCount);
+
+        Debug.Log(
+            gameObject.name +
+            " dropped " + totalEXP +
+            " EXP! (Blue: " + blueCount +
+            ", Gold: " + goldCount +
+            ", Green: " + greenCount + ")"
+        );
+    }
+
+    private void SpawnOrbs(GameObject prefab, int count)
+    {
+        for (int i = 0; i < count; i++)
         {
             Vector2 offset =
                 Random.insideUnitCircle * scatterRadius;
@@ -42,17 +82,21 @@ public class EnemyEXPDrop : MonoBehaviour
                 transform.position +
                 new Vector3(offset.x, offset.y, 0f);
 
-            Instantiate(
-                expPrefab,
+            // Create the EXP orb
+            GameObject spawnedOrb = Instantiate(
+                prefab,
                 dropPosition,
                 Quaternion.identity
             );
-        }
 
-        Debug.Log(
-            gameObject.name +
-            " dropped " + dropCount +
-            " EXP orbs!"
-        );
+            // NEW: Trigger the barrel-style pop animation
+            ItemPopOut popOut =
+                spawnedOrb.GetComponent<ItemPopOut>();
+
+            if (popOut != null)
+            {
+                popOut.PopOut();
+            }
+        }
     }
 }
