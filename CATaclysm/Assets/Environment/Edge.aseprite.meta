@@ -129,7 +129,7 @@ ScriptedImporter:
   animatedSpriteImportData:
   - name: Edge
     originalName: 
-    pivot: {x: 0.5416667, y: -0.053097345}
+    pivot: {x: 0.48065338, y: 0.51708096}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 

@@ -129,7 +129,7 @@ ScriptedImporter:
   animatedSpriteImportData:
   - name: Previous Level
     originalName: 
-    pivot: {x: 0.6333333, y: -0.4846154}
+    pivot: {x: 0.6414684, y: 0.47564164}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
