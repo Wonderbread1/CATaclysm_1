@@ -129,7 +129,7 @@ ScriptedImporter:
   animatedSpriteImportData:
   - name: Mine Cart
     originalName: 
-    pivot: {x: 0.48780486, y: 0}
+    pivot: {x: 0.48780486, y: -0.52500004}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
@@ -138,7 +138,7 @@ ScriptedImporter:
       x: 4
       y: 4
       width: 41
-      height: 38
+      height: 40
     spriteID: e191db7e08c824f49b8cc792a8cf72d6
     spriteBone: []
     spriteOutline: []
@@ -168,9 +168,9 @@ ScriptedImporter:
       additiveSortOrder: 0
       cellRect:
         x: 12
-        y: 0
+        y: 21
         width: 41
-        height: 38
+        height: 40
       spriteId: e191db7e08c824f49b8cc792a8cf72d6
     linkedCells: []
     tileCells: []

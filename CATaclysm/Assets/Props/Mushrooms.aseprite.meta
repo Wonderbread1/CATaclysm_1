@@ -129,7 +129,7 @@ ScriptedImporter:
   animatedSpriteImportData:
   - name: Mushrooms
     originalName: 
-    pivot: {x: 0.5, y: -0.21052632}
+    pivot: {x: 0.5, y: -0.30434784}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
@@ -138,7 +138,7 @@ ScriptedImporter:
       x: 4
       y: 4
       width: 20
-      height: 19
+      height: 23
     spriteID: 6a2b9a2a396e9f74ca7cff21f6583dff
     spriteBone: []
     spriteOutline: []
@@ -168,9 +168,9 @@ ScriptedImporter:
       additiveSortOrder: 0
       cellRect:
         x: 6
-        y: 4
+        y: 7
         width: 20
-        height: 19
+        height: 23
       spriteId: 6a2b9a2a396e9f74ca7cff21f6583dff
     linkedCells: []
     tileCells: []
