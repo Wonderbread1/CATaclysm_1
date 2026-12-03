@@ -20,6 +20,10 @@ public class BatFollow : MonoBehaviour
     [SerializeField] private float lightWaitTime = 3f;
     [SerializeField] private float borderStoppingDistance = 0.12f;
 
+    [Header("NEW: Torch Navigation")]
+    [SerializeField] private float navigationPadding = 0.2f;
+    [SerializeField] private float navigationAngle = 35f;
+
     private enum State
     {
         Chasing,
@@ -44,6 +48,10 @@ public class BatFollow : MonoBehaviour
     private float lightWaitTimer = 0f;
     private bool reachedLightBorder = false;
 
+    // NEW: Remember which side of a torch to navigate.
+    private TorchSafeZone avoidingZone;
+    private int avoidanceDirection = 1;
+
     void Start()
     {
         GameObject player =
@@ -58,14 +66,15 @@ public class BatFollow : MonoBehaviour
 
     void Update()
     {
-        if (player_pos == null) return;
+        if (player_pos == null)
+            return;
 
         Vector2 playerPosition = player_pos.position;
 
         bool playerProtected =
             TorchSafeZone.IsProtected(playerPosition);
 
-        // Player is inside torchlight.
+        // Player is currently inside torchlight.
         if (playerProtected)
         {
             if (!playerWasProtected)
@@ -75,6 +84,7 @@ public class BatFollow : MonoBehaviour
 
                 lightWaitTimer = 0f;
                 reachedLightBorder = false;
+                avoidingZone = null;
             }
 
             playerWasProtected = true;
@@ -91,7 +101,8 @@ public class BatFollow : MonoBehaviour
             return;
         }
 
-        // Player has left torchlight.
+        // NEW: Player is no longer protected.
+        // Immediately cancel torch waiting.
         if (playerWasProtected)
         {
             playerWasProtected = false;
@@ -100,6 +111,7 @@ public class BatFollow : MonoBehaviour
 
             lightWaitTimer = 0f;
             reachedLightBorder = false;
+            avoidingZone = null;
         }
 
         switch (curr_state)
@@ -109,7 +121,10 @@ public class BatFollow : MonoBehaviour
                 MoveAvoidingLight(playerPosition, speed);
 
                 float dis_to_player =
-                    Vector2.Distance(transform.position, playerPosition);
+                    Vector2.Distance(
+                        transform.position,
+                        playerPosition
+                    );
 
                 if (dis_to_player <= attack_dis)
                 {
@@ -127,7 +142,10 @@ public class BatFollow : MonoBehaviour
                 if (curr_state != State.Retreat)
                 {
                     float dis_player =
-                        Vector2.Distance(transform.position, playerPosition);
+                        Vector2.Distance(
+                            transform.position,
+                            playerPosition
+                        );
 
                     if (dis_player < 0.2f && !has_Atk)
                     {
@@ -137,7 +155,8 @@ public class BatFollow : MonoBehaviour
                             player_pos.GetComponent<PlayerBlock>();
 
                         bool isBlock =
-                            playerBlock != null && playerBlock.isBlock;
+                            playerBlock != null &&
+                            playerBlock.isBlock;
 
                         if (isBlock)
                         {
@@ -200,19 +219,21 @@ public class BatFollow : MonoBehaviour
                 break;
 
             case State.Roaming:
+
                 curr_state = State.Chasing;
                 break;
         }
     }
 
-    // NEW: Approach torch boundary, wait, then leave.
+    // Approach the torch, wait, then roam.
     private void WaitAtTorch(Vector2 playerPosition)
     {
         TorchSafeZone targetZone = null;
 
         foreach (TorchSafeZone zone in TorchSafeZone.ActiveZones)
         {
-            if (zone == null) continue;
+            if (zone == null)
+                continue;
 
             if (zone.Contains(playerPosition))
             {
@@ -241,14 +262,16 @@ public class BatFollow : MonoBehaviour
             (targetZone.Radius + lightAvoidancePadding);
 
         float distanceToBorder =
-            Vector2.Distance(batPosition, borderTarget);
+            Vector2.Distance(
+                batPosition,
+                borderTarget
+            );
 
-        // First approach the boundary.
         if (!reachedLightBorder)
         {
             if (distanceToBorder > borderStoppingDistance)
             {
-                // If already inside light, move outward.
+                // Escape outward if already inside light.
                 if (targetZone.Contains(batPosition))
                 {
                     transform.position = Vector2.MoveTowards(
@@ -263,10 +286,7 @@ public class BatFollow : MonoBehaviour
                         MoveAvoidingLight(borderTarget, speed);
 
                     if (!moved)
-                    {
-                        // Cannot approach farther safely.
                         reachedLightBorder = true;
-                    }
                 }
 
                 return;
@@ -276,7 +296,7 @@ public class BatFollow : MonoBehaviour
             lightWaitTimer = 0f;
         }
 
-        // Stay at the border and watch the player.
+        // Only wait while the player is protected.
         lightWaitTimer += Time.deltaTime;
 
         if (lightWaitTimer >= lightWaitTime)
@@ -290,12 +310,14 @@ public class BatFollow : MonoBehaviour
     {
         foreach (TorchSafeZone zone in TorchSafeZone.ActiveZones)
         {
-            if (zone == null) continue;
+            if (zone == null)
+                continue;
 
             if (zone.Contains(transform.position))
             {
                 Vector2 away =
-                    (Vector2)transform.position - zone.Center;
+                    (Vector2)transform.position -
+                    zone.Center;
 
                 if (away.sqrMagnitude < 0.001f)
                     away = Vector2.up;
@@ -303,7 +325,8 @@ public class BatFollow : MonoBehaviour
                 Vector2 escapeTarget =
                     zone.Center +
                     away.normalized *
-                    (zone.Radius + lightAvoidancePadding + 0.5f);
+                    (zone.Radius +
+                     lightAvoidancePadding + 0.5f);
 
                 transform.position = Vector2.MoveTowards(
                     transform.position,
@@ -315,10 +338,15 @@ public class BatFollow : MonoBehaviour
             }
         }
 
-        if (Vector2.Distance(transform.position, roamTarget) < 0.2f)
+        if (Vector2.Distance(
+            transform.position,
+            roamTarget) < 0.2f)
+        {
             PickRoamTarget();
+        }
 
-        bool moved = MoveAvoidingLight(roamTarget, roamSpeed);
+        bool moved =
+            MoveAvoidingLight(roamTarget, roamSpeed);
 
         if (!moved)
             PickRoamTarget();
@@ -329,7 +357,8 @@ public class BatFollow : MonoBehaviour
         for (int i = 0; i < 20; i++)
         {
             Vector2 candidate =
-                roamCenter + Random.insideUnitCircle * roamDistance;
+                roamCenter +
+                Random.insideUnitCircle * roamDistance;
 
             if (TorchSafeZone.IsProtected(candidate))
                 continue;
@@ -344,54 +373,198 @@ public class BatFollow : MonoBehaviour
         roamTarget = transform.position;
     }
 
-    private bool MoveAvoidingLight(Vector2 target, float moveSpeed)
+    // NEW: Navigate around torch safe zones
+    // instead of stopping at their boundaries.
+    private bool MoveAvoidingLight(
+        Vector2 target,
+        float moveSpeed)
     {
         Vector2 current = transform.position;
 
-        Vector2 next = Vector2.MoveTowards(
-            current,
-            target,
-            moveSpeed * Time.deltaTime
-        );
+        if ((target - current).sqrMagnitude < 0.0001f)
+            return true;
+
+        TorchSafeZone blockingZone = null;
+        float closestDistance = float.MaxValue;
 
         foreach (TorchSafeZone zone in TorchSafeZone.ActiveZones)
         {
-            if (zone == null) continue;
+            if (zone == null)
+                continue;
 
             float radius =
                 zone.Radius + lightAvoidancePadding;
 
-            Vector2 center = zone.Center;
+            if (!SegmentCrossesCircle(
+                current,
+                target,
+                zone.Center,
+                radius))
+            {
+                continue;
+            }
 
-            if (Vector2.Distance(next, center) < radius)
-                return false;
+            float distance =
+                Vector2.Distance(current, zone.Center);
+
+            if (distance < closestDistance)
+            {
+                closestDistance = distance;
+                blockingZone = zone;
+            }
+        }
+
+        // No torch blocks the route.
+        if (blockingZone == null)
+        {
+            avoidingZone = null;
+
+            transform.position = Vector2.MoveTowards(
+                current,
+                target,
+                moveSpeed * Time.deltaTime
+            );
+
+            return true;
+        }
+
+        // Remember a consistent direction around
+        // the torch to prevent left/right oscillation.
+        if (avoidingZone != blockingZone)
+        {
+            avoidingZone = blockingZone;
+
+            Vector2 fromCenter =
+                current - blockingZone.Center;
+
+            Vector2 targetFromCenter =
+                target - blockingZone.Center;
+
+            float currentAngle = Mathf.Atan2(
+                fromCenter.y,
+                fromCenter.x
+            ) * Mathf.Rad2Deg;
+
+            float targetAngle = Mathf.Atan2(
+                targetFromCenter.y,
+                targetFromCenter.x
+            ) * Mathf.Rad2Deg;
+
+            float angleDifference = Mathf.DeltaAngle(
+                currentAngle,
+                targetAngle
+            );
+
+            avoidanceDirection =
+                angleDifference >= 0f ? 1 : -1;
+        }
+
+        // NEW: Follow a path around the outside
+        // of the protected circle.
+        Vector2 center = blockingZone.Center;
+
+        Vector2 radial = current - center;
+
+        if (radial.sqrMagnitude < 0.001f)
+            radial = Vector2.up;
+
+        float safeRadius =
+            blockingZone.Radius +
+            lightAvoidancePadding +
+            navigationPadding;
+
+        Vector2 waypoint;
+
+        // First move outward if too close to the light.
+        if (radial.magnitude < safeRadius)
+        {
+            waypoint =
+                center + radial.normalized * safeRadius;
+        }
+        else
+        {
+            float angle = Mathf.Atan2(
+                radial.y,
+                radial.x
+            );
+
+            float stepAngle =
+                navigationAngle *
+                Mathf.Deg2Rad *
+                avoidanceDirection;
+
+            float nextAngle = angle + stepAngle;
+
+            waypoint = center + new Vector2(
+                Mathf.Cos(nextAngle),
+                Mathf.Sin(nextAngle)
+            ) * safeRadius;
+        }
+
+        Vector2 next = Vector2.MoveTowards(
+            current,
+            waypoint,
+            moveSpeed * Time.deltaTime
+        );
+
+        // Final safety check: never step inside
+        // the torch's protected boundary.
+        float minimumRadius =
+            blockingZone.Radius + lightAvoidancePadding;
+
+        Vector2 nextRadial = next - center;
+
+        if (nextRadial.magnitude < minimumRadius)
+        {
+            next = center +
+                nextRadial.normalized * minimumRadius;
         }
 
         transform.position = next;
+
         return true;
     }
 
-    private bool PathCrossesLight(Vector2 start, Vector2 end)
+    // NEW: Check whether a direct path crosses light.
+    private bool SegmentCrossesCircle(
+        Vector2 start,
+        Vector2 end,
+        Vector2 center,
+        float radius)
+    {
+        Vector2 segment = end - start;
+        float lengthSquared = segment.sqrMagnitude;
+
+        if (lengthSquared < 0.0001f)
+            return Vector2.Distance(start, center) < radius;
+
+        float t = Mathf.Clamp01(
+            Vector2.Dot(center - start, segment) /
+            lengthSquared
+        );
+
+        Vector2 closestPoint = start + segment * t;
+
+        return Vector2.Distance(
+            closestPoint,
+            center
+        ) < radius;
+    }
+
+    private bool PathCrossesLight(
+        Vector2 start,
+        Vector2 end)
     {
         foreach (TorchSafeZone zone in TorchSafeZone.ActiveZones)
         {
-            if (zone == null) continue;
-
-            Vector2 segment = end - start;
-            float lengthSquared = segment.sqrMagnitude;
-
-            if (lengthSquared < 0.001f)
+            if (zone == null)
                 continue;
 
-            float t = Mathf.Clamp01(
-                Vector2.Dot(zone.Center - start, segment) /
-                lengthSquared
-            );
-
-            Vector2 closestPoint = start + segment * t;
-
-            if (Vector2.Distance(closestPoint, zone.Center) <
-                zone.Radius + lightAvoidancePadding)
+            if (SegmentCrossesCircle(
+                start,
+                end,
+                zone.Center,
+                zone.Radius + lightAvoidancePadding))
             {
                 return true;
             }
