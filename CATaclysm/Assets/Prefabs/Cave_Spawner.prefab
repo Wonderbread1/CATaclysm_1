@@ -163,7 +163,7 @@ MonoBehaviour:
   caveID: Cave_1
   discoveryChance: 35
   interactionRange: 1.5
-  levelTransition: {fileID: 0}
+  levelTransition: {fileID: 5585692450237104972, guid: d260c95e6c49fb845b9cfc476a47316a, type: 3}
 --- !u!1001 &1022234875944996538
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -174,7 +174,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -2253911629886400664, guid: 79cc5ec59f0ab084e942d0b84f3ce0f5, type: 3}
       propertyPath: m_Name
-      value: Bat Cave 1
+      value: Cave_Spawner
       objectReference: {fileID: 0}
     - target: {fileID: 3626916397498700004, guid: 79cc5ec59f0ab084e942d0b84f3ce0f5, type: 3}
       propertyPath: m_SortingLayer
@@ -356,6 +356,7 @@ MonoBehaviour:
   initialDelay: 1
   spawnInterval: 1.5
   replacementDelay: 1
+  enableRespawning: 1
   followDelay: 1.5
   spawnPoint: {fileID: 3848928964716971935}
   isActivated: 0
