@@ -6,6 +6,7 @@ public class PlayerBlock : MonoBehaviour
     private PlayerAnimation playerAni;
     private PlayerAction playerAction;
     private PlayerAttackAnimations playerAtk;
+    private Dodge dodge;
 
     //animations for block
     public string block_right = "MC_Block_Right_Clip";
@@ -24,6 +25,7 @@ public class PlayerBlock : MonoBehaviour
         playerAni = GetComponent<PlayerAnimation>();
         playerAction = GetComponent<PlayerAction>();
         playerAtk = GetComponent<PlayerAttackAnimations>();
+        dodge = GetComponent<Dodge>();
     }
 
     // Update is called once per frame
@@ -34,6 +36,11 @@ public class PlayerBlock : MonoBehaviour
             return;
         }
         if (playerAction != null && playerAction.isAction)
+        {
+            return;
+        }
+
+        if (dodge != null && dodge.isDodge)
         {
             return;
         }

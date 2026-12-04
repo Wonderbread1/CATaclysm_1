@@ -8,6 +8,7 @@ public class PlayerAnimation : MonoBehaviour
     private PlayerAttackAnimations playerAtk;
     private PlayerBlock playerBlock;
     private PlayerAction playerAction;
+    private Dodge Dodge;
 
     private Player_Movement playerMovement;
 
@@ -38,6 +39,7 @@ public class PlayerAnimation : MonoBehaviour
         playerBlock = GetComponent<PlayerBlock>();
         playerAction = GetComponent<PlayerAction>();
         playerMovement = GetComponent<Player_Movement>();
+        Dodge = GetComponent<Dodge>();
 
         SetControlMap("Normal_Keyboard");
     }
@@ -81,6 +83,8 @@ public class PlayerAnimation : MonoBehaviour
         // level-up menu is open.
         if (LevelUpManager.IsLevelUpMenuOpen)
             return;
+
+        if (Dodge != null && Dodge.isDodge) return;
 
         if (playerAtk != null && playerAtk.isAtk)
             return;
