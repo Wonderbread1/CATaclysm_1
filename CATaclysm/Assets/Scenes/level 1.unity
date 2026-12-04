@@ -5093,14 +5093,14 @@ Camera:
   m_NormalizedViewPortRect:
     serializedVersion: 2
     x: 0
-    y: 0
-    width: 1
-    height: 1
+    y: -0.18750001
+    width: 0
+    height: 0.37500003
   near clip plane: 0.3
   far clip plane: 1000
   field of view: 60.000004
   orthographic: 0
-  orthographic size: 0.84375
+  orthographic size: 0.703125
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -32193,19 +32193,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1660639362723886964, guid: b8cbc5330b2602e40842db717fa16c27, type: 3}
       propertyPath: orthographic size
-      value: 0.84375
+      value: 0.703125
       objectReference: {fileID: 0}
     - target: {fileID: 1660639362723886964, guid: b8cbc5330b2602e40842db717fa16c27, type: 3}
       propertyPath: m_NormalizedViewPortRect.y
-      value: 0
+      value: -0.18750001
       objectReference: {fileID: 0}
     - target: {fileID: 1660639362723886964, guid: b8cbc5330b2602e40842db717fa16c27, type: 3}
       propertyPath: m_NormalizedViewPortRect.width
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1660639362723886964, guid: b8cbc5330b2602e40842db717fa16c27, type: 3}
       propertyPath: m_NormalizedViewPortRect.height
-      value: 1
+      value: 0.37500003
       objectReference: {fileID: 0}
     - target: {fileID: 1867536374372292418, guid: b8cbc5330b2602e40842db717fa16c27, type: 3}
       propertyPath: m_AnchorMax.y
