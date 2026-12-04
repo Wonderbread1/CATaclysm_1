@@ -123,6 +123,16 @@ public class Player_Attack : MonoBehaviour
 
             hitbox.transform.rotation = Quaternion.identity;
             hitbox.SetActive(true);
+
+            Collider2D[] hitObjects = Physics2D.OverlapCircleAll(hitbox.transform.position, 0.6f);
+            foreach (Collider2D hit in hitObjects)
+            {
+                EngeryBall energyball = hit.GetComponent<EngeryBall>();
+                if (energyball != null)
+                {
+                    energyball.DestroyEnergyBall();
+                }
+            }
         }
 
         yield return new WaitForSeconds(attack_dur);
@@ -132,4 +142,17 @@ public class Player_Attack : MonoBehaviour
 
         is_Atk = false;
     }
+
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        Snake snake = other.GetComponent<Snake>();
+        if (snake != null)
+        {
+            snake.TakeHit(transform.position);
+        }
+
+    }
+
+
+
 }

@@ -22,11 +22,12 @@ public class Hearts : MonoBehaviour
         animate = GetComponent<Animator>();
     }
 
-    public void SetHeartState(int heart_Status)
+    public void SetHeartState(int heart_Status, bool isPoisoned)
     {
         if(animate != null)
         {
             animate.SetInteger("HealthState", heart_Status);
+            animate.SetBool("IsPoisoned", isPoisoned);
         }
     }
 
