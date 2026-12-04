@@ -44,7 +44,7 @@ public class PlayerItemInventory : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.F))
+        if (Input.GetKeyDown(KeyCode.Space))
         {
             UseBandage();
         }
