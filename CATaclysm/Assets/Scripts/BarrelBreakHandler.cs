@@ -21,7 +21,7 @@ public class BarrelBreakHandler : MonoBehaviour
     [Header("Guaranteed Drops")]
     public bool guaranteedTNTDrop = false;
 
-    [Header("NEW: Guaranteed Sword Drops")]
+    [Header("Guaranteed Sword Drops")]
     public bool guaranteedSword1Drop = false;
     public bool guaranteedSword2Drop = false;
 
@@ -67,12 +67,16 @@ public class BarrelBreakHandler : MonoBehaviour
         isBreaking = true;
 
         if (barrelAnimator != null)
+        {
             barrelAnimator.SetTrigger("Break");
+        }
 
         YSort barrelYSort = GetComponent<YSort>();
 
         if (barrelYSort != null)
+        {
             barrelYSort.enabled = false;
+        }
 
         GameObject droppedItem = DropItem();
 
@@ -112,6 +116,27 @@ public class BarrelBreakHandler : MonoBehaviour
         StartCoroutine(FinishBreaking());
     }
 
+    // NEW: Check whether the player can still
+    // receive another backpack upgrade.
+    private bool CanDropBackpack()
+    {
+        InventoryExpansion expansion =
+            FindFirstObjectByType<InventoryExpansion>();
+
+        if (expansion == null)
+        {
+            Debug.LogWarning(
+                "BarrelBreakHandler: " +
+                "InventoryExpansion not found. " +
+                "Backpack drop disabled."
+            );
+
+            return false;
+        }
+
+        return expansion.CanAddBackpackSlot();
+    }
+
     private GameObject DropItem()
     {
         GameObject itemToDrop = null;
@@ -129,8 +154,6 @@ public class BarrelBreakHandler : MonoBehaviour
 
         // PRIORITY 2:
         // Guaranteed Sword 2.
-        // If both are checked, Sword 1 has priority
-        // while it is still available.
         else if (guaranteedSword2Drop &&
                  !sword2HasDropped &&
                  sword2Prefab != null)
@@ -140,7 +163,7 @@ public class BarrelBreakHandler : MonoBehaviour
         }
 
         // PRIORITY 3:
-        // Existing guaranteed TNT.
+        // Guaranteed TNT.
         else if (guaranteedTNTDrop)
         {
             itemToDrop = tntPrefab;
@@ -153,6 +176,7 @@ public class BarrelBreakHandler : MonoBehaviour
             float roll = Random.Range(0f, 100f);
             float cumulativeChance = 0f;
 
+            // TNT
             cumulativeChance += tntChance;
 
             if (roll < cumulativeChance)
@@ -161,6 +185,7 @@ public class BarrelBreakHandler : MonoBehaviour
             }
             else
             {
+                // BANDAGE
                 cumulativeChance += bandageChance;
 
                 if (roll < cumulativeChance)
@@ -169,6 +194,7 @@ public class BarrelBreakHandler : MonoBehaviour
                 }
                 else
                 {
+                    // ANTIDOTE
                     cumulativeChance += antidoteChance;
 
                     if (roll < cumulativeChance)
@@ -177,14 +203,32 @@ public class BarrelBreakHandler : MonoBehaviour
                     }
                     else
                     {
+                        // BACKPACK
                         cumulativeChance += backpackChance;
 
                         if (roll < cumulativeChance)
                         {
-                            itemToDrop = backpackPrefab;
+                            // NEW:
+                            // Only drop a backpack if
+                            // the player has fewer than
+                            // 6 inventory slots.
+                            if (backpackPrefab != null &&
+                                CanDropBackpack())
+                            {
+                                itemToDrop = backpackPrefab;
+                            }
+                            else
+                            {
+                                Debug.Log(
+                                    "Backpack roll skipped: " +
+                                    "inventory at maximum " +
+                                    "capacity or unavailable."
+                                );
+                            }
                         }
                         else
                         {
+                            // SWORD 1
                             if (!sword1HasDropped &&
                                 sword1Prefab != null)
                             {
@@ -197,6 +241,7 @@ public class BarrelBreakHandler : MonoBehaviour
                                 }
                             }
 
+                            // SWORD 2
                             if (itemToDrop == null &&
                                 !sword2HasDropped &&
                                 sword2Prefab != null)
@@ -216,7 +261,9 @@ public class BarrelBreakHandler : MonoBehaviour
         }
 
         if (itemToDrop == null)
+        {
             return null;
+        }
 
         GameObject item = Instantiate(
             itemToDrop,
@@ -225,7 +272,9 @@ public class BarrelBreakHandler : MonoBehaviour
         );
 
         if (item == null)
+        {
             return null;
+        }
 
         // Mark swords as dropped immediately.
         if (selectedSword == 1)
@@ -233,7 +282,8 @@ public class BarrelBreakHandler : MonoBehaviour
             sword1HasDropped = true;
 
             Debug.Log(
-                "Sword 1 dropped! No additional Sword 1 drops."
+                "Sword 1 dropped! " +
+                "No additional Sword 1 drops."
             );
         }
         else if (selectedSword == 2)
@@ -241,7 +291,8 @@ public class BarrelBreakHandler : MonoBehaviour
             sword2HasDropped = true;
 
             Debug.Log(
-                "Sword 2 dropped! No additional Sword 2 drops."
+                "Sword 2 dropped! " +
+                "No additional Sword 2 drops."
             );
         }
 
@@ -249,22 +300,30 @@ public class BarrelBreakHandler : MonoBehaviour
             item.GetComponent<ItemPopOut>();
 
         if (popOut != null)
+        {
             popOut.PopOut();
+        }
 
         return item;
     }
 
     private IEnumerator FinishBreaking()
     {
-        yield return new WaitForSeconds(destructionDelay);
+        yield return new WaitForSeconds(
+            destructionDelay
+        );
 
         if (barrelAnimator != null)
+        {
             barrelAnimator.enabled = false;
+        }
 
         BoxCollider2D barrelCollider =
             GetComponent<BoxCollider2D>();
 
         if (barrelCollider != null)
+        {
             barrelCollider.enabled = false;
+        }
     }
 }

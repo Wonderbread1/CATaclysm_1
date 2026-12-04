@@ -11,13 +11,20 @@ public class SwordUpgradeManager : MonoBehaviour
     public float sword1Damage = 2f;
     public float sword2Damage = 3f;
 
+    [Header("Inventory Manager Reference")]
+    public InventoryManager inventoryManager;
+
+    [Header("Inventory Sword Icons")]
+    public Sprite rustySwordIcon;
+    public Sprite sword1Icon;
+    public Sprite sword2Icon;
+
     [Header("Current Sword (Read Only)")]
     [SerializeField] private int currentSwordTier = 0;
 
-    // Preserves upgrades when changing scenes.
+    // Preserve sword upgrades across scene changes.
     private static int savedSwordTier = 0;
 
-    // Resets upgrades when starting a fresh Play session.
     [RuntimeInitializeOnLoadMethod(
         RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetSwordProgress()
@@ -25,10 +32,23 @@ public class SwordUpgradeManager : MonoBehaviour
         savedSwordTier = 0;
     }
 
+    private void Awake()
+    {
+        // Look for the inventory on the player
+        // or one of its children if not assigned.
+        if (inventoryManager == null)
+        {
+            inventoryManager =
+                GetComponentInChildren<InventoryManager>(true);
+        }
+    }
+
     private void Start()
     {
         currentSwordTier = savedSwordTier;
+
         ApplySwordDamage();
+        ApplySwordIcon();
     }
 
     public bool UpgradeSword(int newTier)
@@ -39,10 +59,13 @@ public class SwordUpgradeManager : MonoBehaviour
             return false;
         }
 
-        // Never downgrade an existing sword.
+        // Never downgrade the player's sword.
         if (newTier <= currentSwordTier)
         {
-            Debug.Log("Already equipped with an equal or better sword!");
+            Debug.Log(
+                "Already equipped with an equal or better sword!"
+            );
+
             return false;
         }
 
@@ -50,6 +73,7 @@ public class SwordUpgradeManager : MonoBehaviour
         savedSwordTier = newTier;
 
         ApplySwordDamage();
+        ApplySwordIcon();
 
         Debug.Log(
             "Sword upgraded to Tier " + currentSwordTier
@@ -62,7 +86,10 @@ public class SwordUpgradeManager : MonoBehaviour
     {
         if (swordHitbox == null)
         {
-            Debug.LogWarning("Sword Hitbox reference missing!");
+            Debug.LogWarning(
+                "Sword Hitbox reference missing!"
+            );
+
             return;
         }
 
@@ -84,6 +111,72 @@ public class SwordUpgradeManager : MonoBehaviour
         Debug.Log(
             "Current sword damage: " +
             swordHitbox.damage_Amount
+        );
+    }
+
+    private void ApplySwordIcon()
+    {
+        if (inventoryManager == null)
+        {
+            inventoryManager =
+                GetComponentInChildren<InventoryManager>(true);
+        }
+
+        if (inventoryManager == null)
+        {
+            Debug.LogWarning(
+                "SwordUpgradeManager: InventoryManager missing!"
+            );
+
+            return;
+        }
+
+        Sprite selectedIcon;
+
+        switch (currentSwordTier)
+        {
+            case 1:
+                selectedIcon = sword1Icon;
+                break;
+
+            case 2:
+                selectedIcon = sword2Icon;
+                break;
+
+            default:
+                selectedIcon = rustySwordIcon;
+                break;
+        }
+
+        if (selectedIcon == null)
+        {
+            Debug.LogWarning(
+                "Missing sword icon for Tier " +
+                currentSwordTier
+            );
+
+            return;
+        }
+
+        // Update the sword sprite stored
+        // in InventoryManager.
+        inventoryManager.sword = selectedIcon;
+
+        // Immediately update the visible inventory icon.
+        if (inventoryManager.box_1 != null)
+        {
+            inventoryManager.box_1.sprite = selectedIcon;
+        }
+        else
+        {
+            Debug.LogWarning(
+                "InventoryManager Box 1 reference missing!"
+            );
+        }
+
+        Debug.Log(
+            "Sword inventory icon updated to Tier " +
+            currentSwordTier
         );
     }
 
