@@ -182,7 +182,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: -0.0022313595, y: 0.13737671}
+  m_Offset: {x: 0.016399503, y: 0.13737671}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.48979592, y: -0.31034482}
@@ -192,7 +192,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 0.31381798, y: 0.094753414}
+  m_Size: {x: 0.31529307, y: 0.094753414}
   m_EdgeRadius: 0
 --- !u!114 &4660599506260210444
 MonoBehaviour:
@@ -244,6 +244,13 @@ MonoBehaviour:
   followThrough_speed: 1.9
   attack_dis: 0.01
   followThrough_dis: 1.5
+  roamSpeed: 1.5
+  roamDistance: 3
+  lightAvoidancePadding: 0.15
+  lightWaitTime: 3
+  borderStoppingDistance: 0.12
+  navigationPadding: 0.2
+  navigationAngle: 35
   damage: 1
 --- !u!114 &4133570450631988996
 MonoBehaviour:
@@ -257,10 +264,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5c1750ff9b29de649a34aa4d547e74e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MoleFastFollow
-  speed: 6
-  followThrough_speed: 3
-  attack_dis: 1.2
-  followThrough_dis: 2.5
+  speed: 5
+  followThrough_speed: 5
+  attack_dis: 0.05
+  followThrough_dis: 1.9
   damage: 1
   obstacleLayers:
     serializedVersion: 2
