@@ -2,6 +2,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 
+
 public class Health : MonoBehaviour
 {
     public float maxHealth = 6f;
@@ -10,6 +11,11 @@ public class Health : MonoBehaviour
     public List<Hearts> hearts;
 
     private bool isDead = false;
+
+    public float posionTickInterval = 2f;
+    public float posionDamagePerTick = 1f;
+    [HideInInspector] public bool isPoisoned = false;
+    private Coroutine posionCoroutine;
 
     void Start()
     {
@@ -27,6 +33,8 @@ public class Health : MonoBehaviour
 
         Debug.Log(gameObject.name + " took " + damage +
                   " damage. Current health: " + curr_Health);
+
+
 
         UpdateHeartsUI();
 
@@ -50,9 +58,65 @@ public class Health : MonoBehaviour
         UpdateHeartsUI();
     }
 
+    public void ApplyPoison()
+    {
+        if (!isPoisoned && curr_Health > 1f)
+        {
+            isPoisoned = true;
+            UpdateHeartsUI();
+            posionCoroutine = StartCoroutine(PosionRoutine());
+            Debug.Log("Player has been poisoned");
+        }
+    }
+
+    private System.Collections.IEnumerator PosionRoutine()
+    {
+        while (isPoisoned && curr_Health > 1f)
+        {
+            yield return new WaitForSeconds(posionTickInterval);
+
+            if (!isPoisoned) yield break;
+
+            if (curr_Health > 1f)
+            {
+                curr_Health = Mathf.Max(1f, curr_Health - posionDamagePerTick);
+                UpdateHeartsUI();
+
+            }
+        }
+    }
+
+    public void CurePosion()
+    {
+        if (isPoisoned)
+        {
+            isPoisoned = false;
+            if (posionCoroutine != null)
+            {
+                StopCoroutine(posionCoroutine);
+            }
+            UpdateHeartsUI();
+            Debug.Log("Antidote used");
+        }
+    }
+
+    private void FindAndUpdateHearts()
+    {
+        hearts.RemoveAll(h => h == null);
+
+        if (hearts.Count == 0)
+        {
+            Hearts[] foundHearts = FindObjectsByType<Hearts>(FindObjectsSortMode.None);
+            System.Array.Sort(foundHearts, (a, b) => a.transform.position.x.CompareTo(b.transform.position.x));
+            hearts = new List<Hearts>(foundHearts);
+        }
+
+        UpdateHeartsUI();
+    }
+
     void UpdateHeartsUI()
     {
-        if (hearts == null || hearts.Count == 0)
+        if (hearts == null)
             return;
 
         for (int i = 0; i < hearts.Count; i++)
@@ -61,15 +125,15 @@ public class Health : MonoBehaviour
 
             if (curr_Health >= heart_Threshold + 2f)
             {
-                hearts[i].SetHeartState(2);
+                hearts[i].SetHeartState(2, isPoisoned);
             }
             else if (curr_Health >= heart_Threshold + 1f)
             {
-                hearts[i].SetHeartState(1);
+                hearts[i].SetHeartState(1, isPoisoned);
             }
             else
             {
-                hearts[i].SetHeartState(0);
+                hearts[i].SetHeartState(0, isPoisoned);
             }
         }
     }
@@ -132,7 +196,7 @@ public class Health : MonoBehaviour
             if (anim != null)
             {
                 anim.SetTrigger("Die");
-                Destroy(gameObject, 0.2f);
+                Destroy(gameObject, 0.4f);
 
             }
             else
