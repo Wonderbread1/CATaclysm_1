@@ -70,6 +70,13 @@ public class MoleFastFollow : MonoBehaviour
                     follow_through = (Vector2)player_pos.position + (dir_to_player * followThrough_dis);
 
                     curr_state = State.FollowThrough;
+
+                    Collider2D myCollider = GetComponent<Collider2D>();
+                    Collider2D playerCollider = player_pos.GetComponent<Collider2D>();
+                    if (myCollider != null && playerCollider != null)
+                    {
+                        Physics2D.IgnoreCollision(myCollider, playerCollider, true);
+                    }
                 }
 
                 if (player_pos != null && curr_state != State.Retreat)
@@ -122,6 +129,13 @@ public class MoleFastFollow : MonoBehaviour
                 {
                     curr_state = State.Chasing;
                     has_Atk = false;
+
+                    Collider2D myCollider = GetComponent<Collider2D>();
+                    Collider2D playerCollider = player_pos.GetComponent<Collider2D>();
+                    if (myCollider != null && playerCollider != null)
+                    {
+                        Physics2D.IgnoreCollision(myCollider, playerCollider, false);
+                    }
                 }
                 break;
 
@@ -197,6 +211,10 @@ public class MoleFastFollow : MonoBehaviour
             detectionDistance,
             obstacleLayers
         );
+        if (hit.collider != null && (hit.collider.transform == player_pos || hit.collider.CompareTag("Player")))
+        {
+            return true;
+        }
 
         return hit.collider == null;
     }

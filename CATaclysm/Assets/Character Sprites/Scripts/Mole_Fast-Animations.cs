@@ -27,4 +27,5 @@ public class Mole_Fast_Animations : MonoBehaviour
 
         last_pos = transform.position;
     }
+
 }

@@ -103,8 +103,42 @@ public class Health : MonoBehaviour
                 expDrop.DropEXP();
             }
 
-            // Destroy defeated enemy
-            Destroy(gameObject);
+            // Destroy defeated enemy 
+            //Destroy(gameObject);
+
+            MonoBehaviour[] scripts = GetComponents<MonoBehaviour>();
+            foreach (MonoBehaviour script in scripts)
+            {
+                if (script != this)
+                {
+                    script.enabled = false;
+                }
+            }
+
+            Collider2D[] colliders = GetComponentsInChildren<Collider2D>();
+            foreach (Collider2D collider in colliders)
+            {
+                collider.enabled = false;
+            }
+
+            Rigidbody2D rb = GetComponent<Rigidbody2D>();
+            if (rb != null)
+            {
+                rb.linearVelocity = Vector2.zero;
+                rb.simulated = false;
+            }
+
+            Animator anim = GetComponentInChildren<Animator>();
+            if (anim != null)
+            {
+                anim.SetTrigger("Die");
+                Destroy(gameObject, 0.2f);
+
+            }
+            else
+            {
+                Destroy(gameObject);
+            }
         }
     }
 }
