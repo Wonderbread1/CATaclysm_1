@@ -17,7 +17,6 @@ public class LevelUpManager : MonoBehaviour
     [Header("Selection Border")]
     public RectTransform selectionBorder;
 
-    // 0 = Health, 1 = Stamina
     private int selectedOption = 0;
 
     private bool menuOpen = false;
@@ -45,11 +44,9 @@ public class LevelUpManager : MonoBehaviour
 
     private void Update()
     {
-        // Ignore input while the menu is closing
         if (menuClosing)
             return;
 
-        // Open the menu with L when upgrades are available
         if (!menuOpen)
         {
             if (Input.GetKeyDown(KeyCode.L) &&
@@ -62,21 +59,18 @@ public class LevelUpManager : MonoBehaviour
             return;
         }
 
-        // Select Health
         if (Input.GetKeyDown(KeyCode.A))
         {
             selectedOption = 0;
             UpdateSelection();
         }
 
-        // Select Stamina
         if (Input.GetKeyDown(KeyCode.D))
         {
             selectedOption = 1;
             UpdateSelection();
         }
 
-        // NEW: Confirm upgrade with E instead of Space
         if (Input.GetKeyDown(KeyCode.E))
         {
             ConfirmUpgrade();
@@ -105,7 +99,6 @@ public class LevelUpManager : MonoBehaviour
 
         levelUpCanvas.SetActive(true);
 
-        // Pause gameplay
         Time.timeScale = 0f;
 
         Debug.Log("Level Up Menu Opened!");
@@ -140,19 +133,45 @@ public class LevelUpManager : MonoBehaviour
             !playerEXP.HasAvailableUpgrade())
             return;
 
+        Health health = playerEXP.GetComponent<Health>();
+        Stamina stamina = playerEXP.GetComponent<Stamina>();
+
+        GameProgressManager manager =
+            GameProgressManager.EnsureInstance();
+
         if (selectedOption == 0)
         {
+            if (health == null)
+            {
+                Debug.LogWarning(
+                    "Cannot upgrade HP: Health missing!"
+                );
+                return;
+            }
+
+            health.UpgradeMaxHealth();
+            manager.AddHealthUpgrade();
+
             Debug.Log("HEALTH UP selected!");
         }
         else
         {
+            if (stamina == null)
+            {
+                Debug.LogWarning(
+                    "Cannot upgrade stamina: Stamina missing!"
+                );
+                return;
+            }
+
+            stamina.UpgradeMaxStamina();
+            manager.AddStaminaUpgrade();
+
             Debug.Log("STAMINA UP selected!");
         }
 
-        // Spend one upgrade point
         playerEXP.SpendUpgradePoint();
 
-        // Keep menu open if more upgrades are available
         if (playerEXP.HasAvailableUpgrade())
         {
             selectedOption = 0;
@@ -168,8 +187,6 @@ public class LevelUpManager : MonoBehaviour
     {
         menuClosing = true;
 
-        // Prevent gameplay inputs from reacting
-        // during the same frame as confirmation
         yield return new WaitForEndOfFrame();
 
         CloseMenu();
@@ -186,7 +203,6 @@ public class LevelUpManager : MonoBehaviour
         menuClosing = false;
         IsLevelUpMenuOpen = false;
 
-        // Resume gameplay
         Time.timeScale = 1f;
 
         Debug.Log("Level Up Menu Closed!");
@@ -195,9 +211,7 @@ public class LevelUpManager : MonoBehaviour
     private void OnDestroy()
     {
         if (menuOpen)
-        {
             Time.timeScale = 1f;
-        }
 
         IsLevelUpMenuOpen = false;
     }

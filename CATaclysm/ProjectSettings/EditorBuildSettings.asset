@@ -9,6 +9,9 @@ EditorBuildSettings:
     path: Assets/Scenes/Controls.unity
     guid: 47ea9a3bf3b4d7e46bc41eacb31c9b1a
   - enabled: 1
+    path: Assets/Scenes/Opening Scene.unity
+    guid: ba75eba664deb524c8d821cff7395083
+  - enabled: 1
     path: Assets/Scenes/level 1.unity
     guid: 99c9720ab356a0642a771bea13969a05
   - enabled: 1
@@ -18,8 +21,17 @@ EditorBuildSettings:
     path: Assets/Scenes/level 3.unity
     guid: 65a521a599615fd46b9f0df2b4db9d8b
   - enabled: 1
+    path: Assets/Scenes/level 4.unity
+    guid: 3dd81b4033414b147a3536d4de707830
+  - enabled: 1
+    path: Assets/Scenes/level 5.unity
+    guid: 89bd9f85c7f9f6b4da477eb6e004b53b
+  - enabled: 1
     path: Assets/Scenes/key room.unity
     guid: 232b10d1b63f3f54984c12a14087eef5
+  - enabled: 1
+    path: Assets/Scenes/Boss Fight.unity
+    guid: a52a02857d1f98549b64cb316ad9db84
   - enabled: 1
     path: Assets/Scenes/Bat_Cave_2.unity
     guid: c9bda3c153373c44bb94763500fefc0e
@@ -29,18 +41,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Bat_Cave_3.unity
     guid: 0d5b43355616a424d80f8612fd9ef169
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/Testing Scene.unity
     guid: c565399ad3bfe6547b69375e866c75f6
-  - enabled: 1
-    path: Assets/Scenes/level 5.unity
-    guid: 89bd9f85c7f9f6b4da477eb6e004b53b
-  - enabled: 1
-    path: Assets/Scenes/level 4.unity
-    guid: 3dd81b4033414b147a3536d4de707830
-  - enabled: 1
-    path: Assets/Scenes/Opening Scene.unity
-    guid: ba75eba664deb524c8d821cff7395083
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

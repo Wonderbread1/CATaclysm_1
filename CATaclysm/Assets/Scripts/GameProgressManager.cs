@@ -1,8 +1,7 @@
+
 using System.Collections.Generic;
 using UnityEngine;
 
-// Keeps progress for the CURRENT PLAYTHROUGH while scenes load/unload.
-// It does not save a file to disk.
 public class GameProgressManager : MonoBehaviour
 {
     public static GameProgressManager Instance { get; private set; }
@@ -10,7 +9,6 @@ public class GameProgressManager : MonoBehaviour
     [System.Serializable]
     public class WaveProgress
     {
-        // Number of ENTIRE waves defeated, not the currently active wave.
         public int completedWaves;
         public bool encounterFinished;
         public bool keyDropped;
@@ -31,39 +29,18 @@ public class GameProgressManager : MonoBehaviour
     private readonly Dictionary<string, WaveProgress> waveProgress =
         new Dictionary<string, WaveProgress>();
 
-    // Objective key is carried across scenes until it is consumed.
     private bool hasSavedObjectiveKey;
     private bool savedHasObjectiveKey;
-
-    public void SaveObjectiveKeyState(bool hasKey)
-    {
-        savedHasObjectiveKey = hasKey;
-        hasSavedObjectiveKey = true;
-    }
-
-    public bool TryGetObjectiveKeyState(out bool hasKey)
-    {
-        hasKey = savedHasObjectiveKey;
-        return hasSavedObjectiveKey;
-    }
 
     private bool hasSavedLevel1Key;
     private bool savedHasLevel1Key;
 
-    public void SaveLevel1KeyState(bool hasKey)
-    {
-        savedHasLevel1Key = hasKey;
-        hasSavedLevel1Key = true;
-    }
-
-    public bool TryGetLevel1KeyState(out bool hasKey)
-    {
-        hasKey = savedHasLevel1Key;
-        return hasSavedLevel1Key;
-    }
-
     private bool hasSavedEXP;
     private EXPProgress savedEXP = new EXPProgress();
+
+    // NEW: Permanent upgrades for this playthrough.
+    public int healthUpgradeCount = 0;
+    public int staminaUpgradeCount = 0;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
@@ -90,6 +67,40 @@ public class GameProgressManager : MonoBehaviour
 
         Instance = this;
         DontDestroyOnLoad(gameObject);
+    }
+
+    public void AddHealthUpgrade()
+    {
+        healthUpgradeCount++;
+    }
+
+    public void AddStaminaUpgrade()
+    {
+        staminaUpgradeCount++;
+    }
+
+    public void SaveObjectiveKeyState(bool hasKey)
+    {
+        savedHasObjectiveKey = hasKey;
+        hasSavedObjectiveKey = true;
+    }
+
+    public bool TryGetObjectiveKeyState(out bool hasKey)
+    {
+        hasKey = savedHasObjectiveKey;
+        return hasSavedObjectiveKey;
+    }
+
+    public void SaveLevel1KeyState(bool hasKey)
+    {
+        savedHasLevel1Key = hasKey;
+        hasSavedLevel1Key = true;
+    }
+
+    public bool TryGetLevel1KeyState(out bool hasKey)
+    {
+        hasKey = savedHasLevel1Key;
+        return hasSavedLevel1Key;
     }
 
     public void SaveEXP(PlayerEXP player)

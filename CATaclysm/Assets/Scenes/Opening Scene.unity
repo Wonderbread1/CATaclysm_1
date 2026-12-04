@@ -569,19 +569,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1488565351024830663, guid: d260c95e6c49fb845b9cfc476a47316a, type: 3}
       propertyPath: orthographic size
-      value: 0.87890625
+      value: 0.84375
       objectReference: {fileID: 0}
     - target: {fileID: 1488565351024830663, guid: d260c95e6c49fb845b9cfc476a47316a, type: 3}
       propertyPath: m_NormalizedViewPortRect.y
-      value: 0.010185185
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1488565351024830663, guid: d260c95e6c49fb845b9cfc476a47316a, type: 3}
       propertyPath: m_NormalizedViewPortRect.width
-      value: 0.8677084
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1488565351024830663, guid: d260c95e6c49fb845b9cfc476a47316a, type: 3}
       propertyPath: m_NormalizedViewPortRect.height
-      value: 0.8333333
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2256030177632154909, guid: d260c95e6c49fb845b9cfc476a47316a, type: 3}
       propertyPath: m_Name
@@ -872,6 +872,22 @@ Transform:
 Transform:
   m_CorrespondingSourceObject: {fileID: 3896534091872037246, guid: 702d04793a5674540bb1898da5a40844, type: 3}
   m_PrefabInstance: {fileID: 1031387286}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &380516609 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5585692450237104972, guid: d260c95e6c49fb845b9cfc476a47316a, type: 3}
+  m_PrefabInstance: {fileID: 228440213}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d362902362861347bf9b65e35848af3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LevelTransition
+--- !u!4 &380516632 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1342914853829139832, guid: d260c95e6c49fb845b9cfc476a47316a, type: 3}
+  m_PrefabInstance: {fileID: 228440213}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &391505305
 GameObject:
@@ -3055,9 +3071,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OpeningRoomExit
   destinationScene: level 1
-  player: {fileID: 0}
+  player: {fileID: 380516632}
   interactionRange: 1
-  levelTransition: {fileID: 0}
+  levelTransition: {fileID: 380516609}
 --- !u!4 &1131043999 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7688784626600233477, guid: 33f798c7e13d4754c83bb1aecbf61d79, type: 3}

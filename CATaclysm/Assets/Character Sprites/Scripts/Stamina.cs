@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using System.Collections;
 using UnityEngine.UI;
@@ -10,17 +11,29 @@ public class Stamina : MonoBehaviour
 
     public Animator[] staminaAnimators;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    private void Start()
     {
+        // Restore purchased upgrades when a scene loads.
+        GameProgressManager manager =
+            GameProgressManager.EnsureInstance();
+
+        maxStamina += manager.staminaUpgradeCount;
         currentStamina = maxStamina;
+
         UpdateStaminaUI();
     }
 
-    // Update is called once per frame
-    void Update()
+    public void UpgradeMaxStamina()
     {
-        
+        maxStamina += 1;
+        currentStamina = Mathf.Min(
+            currentStamina + 1,
+            maxStamina
+        );
+
+        UpdateStaminaUI();
+
+        Debug.Log("Maximum stamina increased to " + maxStamina);
     }
 
     public bool UseStamina()
@@ -34,6 +47,7 @@ public class Stamina : MonoBehaviour
             StartCoroutine(RegenerateStaminaAfterDelay());
             return true;
         }
+
         return false;
     }
 
@@ -50,16 +64,24 @@ public class Stamina : MonoBehaviour
 
     private void UpdateStaminaUI()
     {
+        if (staminaAnimators == null)
+            return;
+
         for (int i = 0; i < staminaAnimators.Length; i++)
         {
-            if (staminaAnimators[i] != null)
+            if (staminaAnimators[i] == null)
+                continue;
+
+            // Reveal only the icons the player has unlocked.
+            staminaAnimators[i].gameObject.SetActive(
+                i < maxStamina
+            );
+
+            if (i < maxStamina)
             {
                 bool empty = i >= currentStamina;
                 staminaAnimators[i].SetBool("IsEmpty", empty);
             }
-           
-           
         }
     }
-
 }
