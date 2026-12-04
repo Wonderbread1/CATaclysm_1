@@ -14,10 +14,18 @@ public class BarrelBreakHandler : MonoBehaviour
     public GameObject antidotePrefab;
     public GameObject backpackPrefab;
 
+    [Header("Sword Drops")]
+    public GameObject sword1Prefab;
+    public GameObject sword2Prefab;
+
     [Header("Guaranteed Drops")]
     public bool guaranteedTNTDrop = false;
 
-    [Header("Drop Chances")]
+    [Header("NEW: Guaranteed Sword Drops")]
+    public bool guaranteedSword1Drop = false;
+    public bool guaranteedSword2Drop = false;
+
+    [Header("Normal Drop Chances")]
     [Range(0f, 100f)]
     public float bandageChance = 30f;
 
@@ -30,11 +38,32 @@ public class BarrelBreakHandler : MonoBehaviour
     [Range(0f, 100f)]
     public float backpackChance = 5f;
 
+    [Header("Sword Drop Chances")]
+    [Range(0f, 100f)]
+    public float sword1Chance = 10f;
+
+    [Range(0f, 100f)]
+    public float sword2Chance = 3f;
+
+    // Shared across all barrels and scenes.
+    private static bool sword1HasDropped = false;
+    private static bool sword2HasDropped = false;
+
     private bool isBreaking = false;
+
+    [RuntimeInitializeOnLoadMethod(
+        RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetUniqueDrops()
+    {
+        sword1HasDropped = false;
+        sword2HasDropped = false;
+    }
 
     public void BreakBarrel()
     {
-        if (isBreaking) return;
+        if (isBreaking)
+            return;
+
         isBreaking = true;
 
         if (barrelAnimator != null)
@@ -47,7 +76,8 @@ public class BarrelBreakHandler : MonoBehaviour
 
         GameObject droppedItem = DropItem();
 
-        SpriteRenderer barrelSprite = GetComponent<SpriteRenderer>();
+        SpriteRenderer barrelSprite =
+            GetComponent<SpriteRenderer>();
 
         if (barrelSprite != null)
         {
@@ -56,7 +86,8 @@ public class BarrelBreakHandler : MonoBehaviour
                 PickupYSort pickupSort =
                     droppedItem.GetComponent<PickupYSort>();
 
-                if (pickupSort != null && pickupSort.groundPoint != null)
+                if (pickupSort != null &&
+                    pickupSort.groundPoint != null)
                 {
                     int itemGroundOrder =
                         -Mathf.RoundToInt(
@@ -64,7 +95,8 @@ public class BarrelBreakHandler : MonoBehaviour
                             pickupSort.sortingScale
                         ) + pickupSort.sortingOffset;
 
-                    barrelSprite.sortingOrder = itemGroundOrder - 2;
+                    barrelSprite.sortingOrder =
+                        itemGroundOrder - 2;
                 }
                 else
                 {
@@ -83,33 +115,103 @@ public class BarrelBreakHandler : MonoBehaviour
     private GameObject DropItem()
     {
         GameObject itemToDrop = null;
+        int selectedSword = 0;
 
-        if (guaranteedTNTDrop)
+        // PRIORITY 1:
+        // Guaranteed Sword 1.
+        if (guaranteedSword1Drop &&
+            !sword1HasDropped &&
+            sword1Prefab != null)
+        {
+            itemToDrop = sword1Prefab;
+            selectedSword = 1;
+        }
+
+        // PRIORITY 2:
+        // Guaranteed Sword 2.
+        // If both are checked, Sword 1 has priority
+        // while it is still available.
+        else if (guaranteedSword2Drop &&
+                 !sword2HasDropped &&
+                 sword2Prefab != null)
+        {
+            itemToDrop = sword2Prefab;
+            selectedSword = 2;
+        }
+
+        // PRIORITY 3:
+        // Existing guaranteed TNT.
+        else if (guaranteedTNTDrop)
         {
             itemToDrop = tntPrefab;
         }
+
+        // PRIORITY 4:
+        // Normal loot rolls.
         else
         {
             float roll = Random.Range(0f, 100f);
+            float cumulativeChance = 0f;
 
-            if (roll < tntChance)
+            cumulativeChance += tntChance;
+
+            if (roll < cumulativeChance)
             {
                 itemToDrop = tntPrefab;
             }
-            else if (roll < tntChance + bandageChance)
+            else
             {
-                itemToDrop = bandagePrefab;
-            }
-            else if (roll <
-                tntChance + bandageChance + antidoteChance)
-            {
-                itemToDrop = antidotePrefab;
-            }
-            else if (roll <
-                tntChance + bandageChance +
-                antidoteChance + backpackChance)
-            {
-                itemToDrop = backpackPrefab;
+                cumulativeChance += bandageChance;
+
+                if (roll < cumulativeChance)
+                {
+                    itemToDrop = bandagePrefab;
+                }
+                else
+                {
+                    cumulativeChance += antidoteChance;
+
+                    if (roll < cumulativeChance)
+                    {
+                        itemToDrop = antidotePrefab;
+                    }
+                    else
+                    {
+                        cumulativeChance += backpackChance;
+
+                        if (roll < cumulativeChance)
+                        {
+                            itemToDrop = backpackPrefab;
+                        }
+                        else
+                        {
+                            if (!sword1HasDropped &&
+                                sword1Prefab != null)
+                            {
+                                cumulativeChance += sword1Chance;
+
+                                if (roll < cumulativeChance)
+                                {
+                                    itemToDrop = sword1Prefab;
+                                    selectedSword = 1;
+                                }
+                            }
+
+                            if (itemToDrop == null &&
+                                !sword2HasDropped &&
+                                sword2Prefab != null)
+                            {
+                                cumulativeChance += sword2Chance;
+
+                                if (roll < cumulativeChance)
+                                {
+                                    itemToDrop = sword2Prefab;
+                                    selectedSword = 2;
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -122,7 +224,29 @@ public class BarrelBreakHandler : MonoBehaviour
             Quaternion.identity
         );
 
-        ItemPopOut popOut = item.GetComponent<ItemPopOut>();
+        if (item == null)
+            return null;
+
+        // Mark swords as dropped immediately.
+        if (selectedSword == 1)
+        {
+            sword1HasDropped = true;
+
+            Debug.Log(
+                "Sword 1 dropped! No additional Sword 1 drops."
+            );
+        }
+        else if (selectedSword == 2)
+        {
+            sword2HasDropped = true;
+
+            Debug.Log(
+                "Sword 2 dropped! No additional Sword 2 drops."
+            );
+        }
+
+        ItemPopOut popOut =
+            item.GetComponent<ItemPopOut>();
 
         if (popOut != null)
             popOut.PopOut();
@@ -137,7 +261,8 @@ public class BarrelBreakHandler : MonoBehaviour
         if (barrelAnimator != null)
             barrelAnimator.enabled = false;
 
-        BoxCollider2D barrelCollider = GetComponent<BoxCollider2D>();
+        BoxCollider2D barrelCollider =
+            GetComponent<BoxCollider2D>();
 
         if (barrelCollider != null)
             barrelCollider.enabled = false;

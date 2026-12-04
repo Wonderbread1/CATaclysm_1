@@ -12,6 +12,9 @@ public class PickupPromptDetector : MonoBehaviour
     private PlayerKeyInventory keyInventory;
     private PlayerItemInventory itemInventory;
 
+    // NEW: Sword upgrade manager.
+    private SwordUpgradeManager swordManager;
+
     private DoorInteraction nearbyDoor;
     private ThreeKeyDoor nearbyThreeKeyDoor;
     private ReturnDoor nearbyReturnDoor;
@@ -20,6 +23,9 @@ public class PickupPromptDetector : MonoBehaviour
     private ObjectiveKeyPickup nearbyObjectiveKey;
     private GameObject nearbyConsumable;
 
+    // NEW: Nearby sword pickup.
+    private SwordPickup nearbySword;
+
     public InventoryManager inventoryManager;
 
     private void Start()
@@ -27,6 +33,9 @@ public class PickupPromptDetector : MonoBehaviour
         keyInventory = GetComponent<PlayerKeyInventory>();
         itemInventory = GetComponent<PlayerItemInventory>();
         inventoryManager = GetComponent<InventoryManager>();
+
+        // NEW: Find the sword manager.
+        swordManager = GetComponent<SwordUpgradeManager>();
     }
 
     private void Update()
@@ -39,9 +48,10 @@ public class PickupPromptDetector : MonoBehaviour
         nearbyKey = null;
         nearbyObjectiveKey = null;
         nearbyConsumable = null;
+        nearbySword = null;
 
         float closestKeyDistance = interactionRange;
-        float closestConsumableDistance = interactionRange;
+        float closestPickupDistance = interactionRange;
 
         // Detect items that have a pop-out component.
         ItemPopOut[] items = FindObjectsByType<ItemPopOut>(
@@ -50,8 +60,7 @@ public class PickupPromptDetector : MonoBehaviour
 
         foreach (ItemPopOut item in items)
         {
-            // NEW: EXP orbs are collected automatically.
-            // They should never display the E prompt.
+            // EXP orbs collect automatically.
             if (item.GetComponent<EXPPickup>() != null)
                 continue;
 
@@ -80,27 +89,56 @@ public class PickupPromptDetector : MonoBehaviour
                     closestKeyDistance = distance;
                     nearbyKey = item.gameObject;
                 }
-            }
-            else
-            {
-                // NEW: Only show E for supported
-                // consumable pickups.
-                bool isConsumable =
-                    item.CompareTag("TNT") ||
-                    item.CompareTag("Bandage") ||
-                    item.CompareTag("Antidote") ||
-                    item.CompareTag("Backpack");
 
-                if (!isConsumable)
+                continue;
+            }
+
+            // NEW: Detect sword pickups by component.
+            SwordPickup swordPickup =
+                item.GetComponent<SwordPickup>();
+
+            if (swordPickup != null)
+            {
+                // Ignore swords that cannot upgrade
+                // the player's current weapon.
+                if (swordManager == null ||
+                    swordPickup.swordTier <=
+                    swordManager.GetCurrentSwordTier())
+                {
                     continue;
+                }
 
                 itemNearby = true;
 
-                if (distance <= closestConsumableDistance)
+                if (distance <= closestPickupDistance)
                 {
-                    closestConsumableDistance = distance;
-                    nearbyConsumable = item.gameObject;
+                    closestPickupDistance = distance;
+
+                    nearbySword = swordPickup;
+                    nearbyConsumable = null;
                 }
+
+                continue;
+            }
+
+            // Existing consumable pickup detection.
+            bool isConsumable =
+                item.CompareTag("TNT") ||
+                item.CompareTag("Bandage") ||
+                item.CompareTag("Antidote") ||
+                item.CompareTag("Backpack");
+
+            if (!isConsumable)
+                continue;
+
+            itemNearby = true;
+
+            if (distance <= closestPickupDistance)
+            {
+                closestPickupDistance = distance;
+
+                nearbyConsumable = item.gameObject;
+                nearbySword = null;
             }
         }
 
@@ -220,7 +258,7 @@ public class PickupPromptDetector : MonoBehaviour
             nearbyReturnDoor != null &&
             nearbyReturnDoor.CanInteract(keyInventory);
 
-        // Show E only for valid interactions.
+        // Show E only for supported interactions.
         bool showPrompt =
             itemNearby ||
             nearbyKey != null ||
@@ -263,6 +301,25 @@ public class PickupPromptDetector : MonoBehaviour
 
             Destroy(nearbyObjectiveKey.gameObject);
         }
+
+        // NEW: Collect upgraded swords with E.
+        else if (nearbySword != null &&
+                 swordManager != null)
+        {
+            bool upgraded = nearbySword.Collect(swordManager);
+
+            if (upgraded)
+            {
+                Debug.Log(
+                    "Sword upgraded to Tier " +
+                    swordManager.GetCurrentSwordTier()
+                );
+
+                Destroy(nearbySword.gameObject);
+            }
+        }
+
+        // Existing consumable pickup behavior.
         else if (nearbyConsumable != null &&
                  itemInventory != null)
         {
