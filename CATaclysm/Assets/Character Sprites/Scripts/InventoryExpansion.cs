@@ -4,20 +4,40 @@ using UnityEngine.UI;
 
 public class InventoryExpansion : MonoBehaviour
 {
-    //NEW: Backpack Inventory Expansion
     [Header("Inventory Expansion")]
     public RectTransform inventoryContainer;
     public GameObject inventoryBoxPrefab;
     public InventorySelector inventorySelector;
 
-    //NEW: Connect New Slots To InventoryManager
+    [Header("Inventory Manager")]
     public InventoryManager inventoryManager;
 
-    //NEW: Track Additional Slots
+    [Header("Backpack Progress")]
     public int backpacksCollected = 0;
 
-    //NEW: Create A New Inventory Slot
+    [Header("Maximum Inventory Capacity")]
+    public int maxInventorySlots = 6;
+
+    // Check whether another backpack can be collected.
+    public bool CanAddBackpackSlot()
+    {
+        if (inventoryManager == null)
+            return false;
+
+        return inventoryManager.GetTotalSlotCount()
+            < maxInventorySlots;
+    }
+
+    // Keep this method for existing scripts,
+    // including InventoryPersistence.
     public void AddBackpackSlot()
+    {
+        TryAddBackpackSlot();
+    }
+
+    // Add a backpack only if there is space.
+    // Returns true when a new slot is created.
+    public bool TryAddBackpackSlot()
     {
         if (inventoryContainer == null ||
             inventoryBoxPrefab == null ||
@@ -27,10 +47,29 @@ public class InventoryExpansion : MonoBehaviour
             Debug.LogWarning(
                 "Inventory Expansion references missing!"
             );
-            return;
+
+            return false;
         }
 
-        //NEW: Create Inventory Slot
+        if (!CanAddBackpackSlot())
+        {
+            Debug.Log(
+                "Maximum inventory capacity reached!"
+            );
+
+            return false;
+        }
+
+        if (inventoryContainer.childCount < 3)
+        {
+            Debug.LogWarning(
+                "Inventory container needs 3 original slots!"
+            );
+
+            return false;
+        }
+
+        // Create a new inventory slot.
         GameObject newBox = Instantiate(
             inventoryBoxPrefab,
             inventoryContainer,
@@ -43,7 +82,7 @@ public class InventoryExpansion : MonoBehaviour
         RectTransform newBoxRect =
             newBox.GetComponent<RectTransform>();
 
-        //NEW: Match Original Inventory Boxes
+        // Match the existing inventory boxes.
         RectTransform referenceBox =
             inventoryContainer.GetChild(2)
             .GetComponent<RectTransform>();
@@ -58,8 +97,7 @@ public class InventoryExpansion : MonoBehaviour
             newBoxRect.localScale = referenceBox.localScale;
             newBoxRect.localRotation = Quaternion.identity;
 
-            //NEW: Preserve Original Inventory Z Position
-            //This is our fix for the misaligned UI boxes.
+            // Preserve the correct inventory Z position.
             Vector3 position =
                 newBoxRect.anchoredPosition3D;
 
@@ -69,38 +107,29 @@ public class InventoryExpansion : MonoBehaviour
             newBoxRect.anchoredPosition3D = position;
         }
 
-        //NEW: Register Slot With InventoryManager
+        // Register the new inventory slot.
         inventoryManager.RegisterExtraSlot(newBoxRect);
 
-        //NEW: Register Slot With InventorySelector
+        // Register with the selection system.
         inventorySelector.RegisterNewSlot(newBoxRect);
 
-        //NEW: Track Collected Backpacks
+        // Track backpack upgrades.
         backpacksCollected++;
 
-        //NEW: Refresh Centered Inventory Layout
+        // Recenter the inventory layout.
         LayoutRebuilder.ForceRebuildLayoutImmediate(
             inventoryContainer
         );
 
         Canvas.ForceUpdateCanvases();
 
-        //NEW: Reposition Selector After Recenter
         inventorySelector.RefreshSelection();
 
         Debug.Log(
             "Backpack collected! Total slots: " +
-            inventoryContainer.childCount
+            inventoryManager.GetTotalSlotCount()
         );
-    }
 
-    //TEMPORARY TEST: Press B to simulate Backpack pickup.
-    //We'll remove this after final testing.
-    void Update()
-    {
-        if (Input.GetKeyDown(KeyCode.B))
-        {
-            AddBackpackSlot();
-        }
+        return true;
     }
 }

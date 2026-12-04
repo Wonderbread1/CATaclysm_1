@@ -136,6 +136,10 @@ PrefabInstance:
       propertyPath: m_SortingLayerID
       value: -794634965
       objectReference: {fileID: 0}
+    - target: {fileID: 3626916397498700004, guid: f5950cdea3c785f4fab3352fa16306f4, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 827fa13d2925f1a499bd2fb9ee2f65a1, type: 2}
     - target: {fileID: 7878350319992209165, guid: f5950cdea3c785f4fab3352fa16306f4, type: 3}
       propertyPath: m_LocalPosition.x
       value: -4.8029237
@@ -289,7 +293,7 @@ MonoBehaviour:
   bandageChance: 41.5
   tntChance: 20.1
   antidoteChance: 15
-  backpackChance: 15
+  backpackChance: 13
   sword1Chance: 10
   sword2Chance: 3
 --- !u!4 &5409558582583772134 stripped

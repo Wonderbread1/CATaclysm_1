@@ -11,20 +11,24 @@ public class PickupPromptDetector : MonoBehaviour
 
     private PlayerKeyInventory keyInventory;
     private PlayerItemInventory itemInventory;
-
-    // NEW: Sword upgrade manager.
     private SwordUpgradeManager swordManager;
 
     private DoorInteraction nearbyDoor;
     private ThreeKeyDoor nearbyThreeKeyDoor;
     private ReturnDoor nearbyReturnDoor;
 
+    // E-key lever interactions (Level 5).
+    private LeverSwitch nearbyLever;
+    private MinecartTransition nearbyMinecart;
+    private OpeningRoomExit nearbyOpeningExit;
+
     private GameObject nearbyKey;
     private ObjectiveKeyPickup nearbyObjectiveKey;
     private GameObject nearbyConsumable;
-
-    // NEW: Nearby sword pickup.
     private SwordPickup nearbySword;
+
+    // NEW: Silent secret cave interaction.
+    private SecretNestEntrance nearbySecretNest;
 
     public InventoryManager inventoryManager;
 
@@ -32,10 +36,10 @@ public class PickupPromptDetector : MonoBehaviour
     {
         keyInventory = GetComponent<PlayerKeyInventory>();
         itemInventory = GetComponent<PlayerItemInventory>();
-        inventoryManager = GetComponent<InventoryManager>();
-
-        // NEW: Find the sword manager.
         swordManager = GetComponent<SwordUpgradeManager>();
+
+        inventoryManager =
+            GetComponentInChildren<InventoryManager>(true);
     }
 
     private void Update()
@@ -45,22 +49,25 @@ public class PickupPromptDetector : MonoBehaviour
         nearbyDoor = null;
         nearbyThreeKeyDoor = null;
         nearbyReturnDoor = null;
+        nearbyLever = null;
+        nearbyMinecart = null;
+        nearbyOpeningExit = null;
         nearbyKey = null;
         nearbyObjectiveKey = null;
         nearbyConsumable = null;
         nearbySword = null;
+        nearbySecretNest = null;
 
         float closestKeyDistance = interactionRange;
         float closestPickupDistance = interactionRange;
 
-        // Detect items that have a pop-out component.
+        // Detect existing item pickups.
         ItemPopOut[] items = FindObjectsByType<ItemPopOut>(
             FindObjectsSortMode.None
         );
 
         foreach (ItemPopOut item in items)
         {
-            // EXP orbs collect automatically.
             if (item.GetComponent<EXPPickup>() != null)
                 continue;
 
@@ -72,8 +79,11 @@ public class PickupPromptDetector : MonoBehaviour
             if (distance > interactionRange)
                 continue;
 
-            bool isLevel1Key = item.CompareTag("Level1Key");
-            bool isLevel3Key = item.CompareTag("Level3Key");
+            bool isLevel1Key =
+                item.CompareTag("Level1Key");
+
+            bool isLevel3Key =
+                item.CompareTag("Level3Key");
 
             if (isLevel1Key || isLevel3Key)
             {
@@ -93,14 +103,12 @@ public class PickupPromptDetector : MonoBehaviour
                 continue;
             }
 
-            // NEW: Detect sword pickups by component.
+            // Detect upgraded sword pickups.
             SwordPickup swordPickup =
                 item.GetComponent<SwordPickup>();
 
             if (swordPickup != null)
             {
-                // Ignore swords that cannot upgrade
-                // the player's current weapon.
                 if (swordManager == null ||
                     swordPickup.swordTier <=
                     swordManager.GetCurrentSwordTier())
@@ -113,7 +121,6 @@ public class PickupPromptDetector : MonoBehaviour
                 if (distance <= closestPickupDistance)
                 {
                     closestPickupDistance = distance;
-
                     nearbySword = swordPickup;
                     nearbyConsumable = null;
                 }
@@ -121,7 +128,6 @@ public class PickupPromptDetector : MonoBehaviour
                 continue;
             }
 
-            // Existing consumable pickup detection.
             bool isConsumable =
                 item.CompareTag("TNT") ||
                 item.CompareTag("Bandage") ||
@@ -136,13 +142,12 @@ public class PickupPromptDetector : MonoBehaviour
             if (distance <= closestPickupDistance)
             {
                 closestPickupDistance = distance;
-
                 nearbyConsumable = item.gameObject;
                 nearbySword = null;
             }
         }
 
-        // Detect Level 1 and Level 2 doors.
+        // Regular doors.
         DoorInteraction[] doors =
             FindObjectsByType<DoorInteraction>(
                 FindObjectsSortMode.None
@@ -164,13 +169,14 @@ public class PickupPromptDetector : MonoBehaviour
             }
         }
 
-        // Detect Level 3's three-key door.
+        // Three-key doors.
         ThreeKeyDoor[] threeKeyDoors =
             FindObjectsByType<ThreeKeyDoor>(
                 FindObjectsSortMode.None
             );
 
-        float closestThreeKeyDoorDistance = interactionRange;
+        float closestThreeKeyDoorDistance =
+            interactionRange;
 
         foreach (ThreeKeyDoor door in threeKeyDoors)
         {
@@ -186,7 +192,7 @@ public class PickupPromptDetector : MonoBehaviour
             }
         }
 
-        // Detect return doors.
+        // Return doors.
         ReturnDoor[] returnDoors =
             FindObjectsByType<ReturnDoor>(
                 FindObjectsSortMode.None
@@ -202,13 +208,14 @@ public class PickupPromptDetector : MonoBehaviour
             }
         }
 
-        // Detect the main objective key.
+        // Objective keys.
         ObjectiveKeyPickup[] objectiveKeys =
             FindObjectsByType<ObjectiveKeyPickup>(
                 FindObjectsSortMode.None
             );
 
-        float closestObjectiveDistance = interactionRange;
+        float closestObjectiveDistance =
+            interactionRange;
 
         foreach (ObjectiveKeyPickup key in objectiveKeys)
         {
@@ -226,6 +233,92 @@ public class PickupPromptDetector : MonoBehaviour
             }
         }
 
+        // Find E-interactable levers. Sword-hit levers are ignored.
+        LeverSwitch[] levers = FindObjectsByType<LeverSwitch>(
+            FindObjectsSortMode.None
+        );
+
+        float closestLeverDistance = float.MaxValue;
+
+        foreach (LeverSwitch lever in levers)
+        {
+            if (!lever.CanInteract(transform))
+                continue;
+
+            float distance = Vector2.Distance(
+                transform.position,
+                lever.transform.position
+            );
+
+            if (distance < closestLeverDistance)
+            {
+                closestLeverDistance = distance;
+                nearbyLever = lever;
+            }
+        }
+
+        // Minecarts use this SAME E prompt as doors, levers and pickups.
+        MinecartTransition[] minecarts = FindObjectsByType<MinecartTransition>(
+            FindObjectsSortMode.None);
+        float closestCartDistance = float.MaxValue;
+        foreach (MinecartTransition cart in minecarts)
+        {
+            if (!cart.CanInteract(transform)) continue;
+            float distance = Vector2.Distance(transform.position, cart.transform.position);
+            if (distance < closestCartDistance)
+            {
+                closestCartDistance = distance;
+                nearbyMinecart = cart;
+            }
+        }
+
+        // Opening room cave entrance uses the same E prompt as other doors.
+        OpeningRoomExit[] openingExits = FindObjectsByType<OpeningRoomExit>(
+            FindObjectsSortMode.None);
+
+        float closestOpeningExitDistance = float.MaxValue;
+        foreach (OpeningRoomExit exit in openingExits)
+        {
+            if (!exit.CanInteract(transform))
+                continue;
+
+            float distance = Vector2.Distance(
+                transform.position, exit.transform.position);
+
+            if (distance < closestOpeningExitDistance)
+            {
+                closestOpeningExitDistance = distance;
+                nearbyOpeningExit = exit;
+            }
+        }
+
+        // NEW: Find nearby secret bat caves.
+        // These NEVER affect the E prompt.
+        SecretNestEntrance[] secretNests =
+            FindObjectsByType<SecretNestEntrance>(
+                FindObjectsSortMode.None
+            );
+
+        float closestNestDistance =
+            float.MaxValue;
+
+        foreach (SecretNestEntrance nest in secretNests)
+        {
+            if (!nest.CanInteract(transform))
+                continue;
+
+            float distance = Vector2.Distance(
+                transform.position,
+                nest.transform.position
+            );
+
+            if (distance < closestNestDistance)
+            {
+                closestNestDistance = distance;
+                nearbySecretNest = nest;
+            }
+        }
+
         bool hasLevel1Key =
             keyInventory != null &&
             keyInventory.hasLevel1Key;
@@ -239,7 +332,8 @@ public class PickupPromptDetector : MonoBehaviour
 
             if (leverMarker != null)
             {
-                canUseRegularDoor = leverMarker.IsUnlocked;
+                canUseRegularDoor =
+                    leverMarker.IsUnlocked;
             }
             else
             {
@@ -247,25 +341,30 @@ public class PickupPromptDetector : MonoBehaviour
             }
         }
 
+        // Lever-mode doors can be used without requiring a key inventory.
+        int availableLevel3Keys =
+            keyInventory != null && keyInventory.hasLevel3Key ? 1 : 0;
+
         bool canUseThreeKeyDoor =
             nearbyThreeKeyDoor != null &&
-            keyInventory != null &&
-            nearbyThreeKeyDoor.CanInteract(
-                keyInventory.hasLevel3Key ? 1 : 0
-            );
+            nearbyThreeKeyDoor.CanInteract(availableLevel3Keys);
 
         bool canUseReturnDoor =
             nearbyReturnDoor != null &&
             nearbyReturnDoor.CanInteract(keyInventory);
 
-        // Show E only for supported interactions.
+        // IMPORTANT:
+        // Secret Bat Nests are NOT included here.
         bool showPrompt =
             itemNearby ||
             nearbyKey != null ||
             nearbyObjectiveKey != null ||
             canUseRegularDoor ||
             canUseThreeKeyDoor ||
-            canUseReturnDoor;
+            canUseReturnDoor ||
+            nearbyLever != null ||
+            nearbyMinecart != null ||
+            nearbyOpeningExit != null;
 
         if (interactionPrompt != null &&
             interactionPrompt.activeSelf != showPrompt)
@@ -273,23 +372,23 @@ public class PickupPromptDetector : MonoBehaviour
             interactionPrompt.SetActive(showPrompt);
         }
 
-        // Preserve existing key collection behavior.
+        // All E interactions, including key pickups, require pressing E.
         if (!Input.GetKeyDown(KeyCode.E))
+            return;
+
+        if (nearbyKey != null && keyInventory != null)
         {
-            if (nearbyKey != null && keyInventory != null)
+            if (nearbyKey.CompareTag("Level1Key"))
             {
-                if (nearbyKey.CompareTag("Level1Key"))
-                {
-                    keyInventory.CollectLevel1Key();
+                keyInventory.CollectLevel1Key();
+                if (GameProgressManager.Instance != null)
+                    GameProgressManager.Instance.MarkKeyCollected("Level1_BatWaves");
+                Destroy(nearbyKey);
+            }
+            else if (nearbyKey.CompareTag("Level3Key"))
+            {
+                if (keyInventory.CollectLevel3Key())
                     Destroy(nearbyKey);
-                }
-                else if (nearbyKey.CompareTag("Level3Key"))
-                {
-                    if (keyInventory.CollectLevel3Key())
-                    {
-                        Destroy(nearbyKey);
-                    }
-                }
             }
         }
         else if (nearbyObjectiveKey != null &&
@@ -297,16 +396,17 @@ public class PickupPromptDetector : MonoBehaviour
         {
             keyInventory.CollectObjectiveKey();
 
-            Debug.Log("Main objective key picked up!");
+            Debug.Log(
+                "Main objective key picked up!"
+            );
 
             Destroy(nearbyObjectiveKey.gameObject);
         }
-
-        // NEW: Collect upgraded swords with E.
         else if (nearbySword != null &&
                  swordManager != null)
         {
-            bool upgraded = nearbySword.Collect(swordManager);
+            bool upgraded =
+                nearbySword.Collect(swordManager);
 
             if (upgraded)
             {
@@ -318,8 +418,6 @@ public class PickupPromptDetector : MonoBehaviour
                 Destroy(nearbySword.gameObject);
             }
         }
-
-        // Existing consumable pickup behavior.
         else if (nearbyConsumable != null &&
                  itemInventory != null)
         {
@@ -327,19 +425,23 @@ public class PickupPromptDetector : MonoBehaviour
 
             if (nearbyConsumable.CompareTag("TNT"))
             {
-                collected = itemInventory.CollectTNT();
+                collected =
+                    itemInventory.CollectTNT();
             }
             else if (nearbyConsumable.CompareTag("Bandage"))
             {
-                collected = itemInventory.CollectBandage();
+                collected =
+                    itemInventory.CollectBandage();
             }
             else if (nearbyConsumable.CompareTag("Antidote"))
             {
-                collected = itemInventory.CollectAntidote();
+                collected =
+                    itemInventory.CollectAntidote();
             }
             else if (nearbyConsumable.CompareTag("Backpack"))
             {
-                collected = itemInventory.CollectBackpack();
+                collected =
+                    itemInventory.CollectBackpack();
             }
 
             if (collected)
@@ -347,13 +449,30 @@ public class PickupPromptDetector : MonoBehaviour
                 Destroy(nearbyConsumable.gameObject);
             }
         }
+        // E-key levers take priority over doors if both are in range.
+        else if (nearbyLever != null)
+        {
+            nearbyLever.Interact();
+        }
+        // Use the existing shared E prompt for minecart boarding.
+        else if (nearbyMinecart != null)
+        {
+            if (interactionPrompt != null)
+                interactionPrompt.SetActive(false);
+            nearbyMinecart.Interact();
+        }
+        else if (nearbyOpeningExit != null)
+        {
+            if (interactionPrompt != null)
+                interactionPrompt.SetActive(false);
+            nearbyOpeningExit.Interact(transform);
+        }
         else if (canUseThreeKeyDoor)
         {
-            bool consumedKey = nearbyThreeKeyDoor.Interact(
-                keyInventory.hasLevel3Key ? 1 : 0
-            );
+            bool consumedKey =
+                nearbyThreeKeyDoor.Interact(availableLevel3Keys);
 
-            if (consumedKey)
+            if (consumedKey && keyInventory != null)
             {
                 keyInventory.UseLevel3Key();
             }
@@ -365,6 +484,13 @@ public class PickupPromptDetector : MonoBehaviour
         else if (canUseReturnDoor)
         {
             nearbyReturnDoor.Interact(keyInventory);
+        }
+
+        // NEW: Secret interaction is checked LAST.
+        // It never displays an E prompt.
+        else if (nearbySecretNest != null)
+        {
+            nearbySecretNest.Interact(transform);
         }
     }
 }

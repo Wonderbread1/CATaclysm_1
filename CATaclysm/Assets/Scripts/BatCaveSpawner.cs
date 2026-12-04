@@ -14,6 +14,9 @@ public class BatCaveSpawner : MonoBehaviour
     [Min(0f)] public float spawnInterval = 1.5f;
     [Min(0f)] public float replacementDelay = 1f;
 
+    [Header("Respawn Settings")]
+    public bool enableRespawning = true;
+
     [Header("Bat Follow Delay")]
     [Min(0f)] public float followDelay = 1.5f;
 
@@ -29,9 +32,13 @@ public class BatCaveSpawner : MonoBehaviour
     private Coroutine spawnRoutine;
     private bool stopped = false;
 
+    // Track total bats spawned when respawning is off.
+    private int totalBatsSpawned = 0;
+
     private void Start()
     {
         isActivated = false;
+        totalBatsSpawned = 0;
     }
 
     public void ActivateSpawner()
@@ -53,7 +60,11 @@ public class BatCaveSpawner : MonoBehaviour
             MaintainBatPopulation()
         );
 
-        Debug.Log(gameObject.name + " activated!");
+        Debug.Log(
+            gameObject.name +
+            " activated! Respawning: " +
+            enableRespawning
+        );
     }
 
     private IEnumerator MaintainBatPopulation()
@@ -62,21 +73,51 @@ public class BatCaveSpawner : MonoBehaviour
 
         while (isActivated && !stopped)
         {
-            // Remove defeated bats.
+            // Remove defeated bats from the active list.
             activeBats.RemoveAll(bat => bat == null);
 
-            if (activeBats.Count < maxBats)
+            // MODE 1:
+            // Respawning enabled.
+            // Maintain up to maxBats alive at a time.
+            if (enableRespawning)
             {
+                if (activeBats.Count < maxBats)
+                {
+                    SpawnBat();
+
+                    yield return new WaitForSeconds(
+                        spawnInterval
+                    );
+                }
+                else
+                {
+                    yield return new WaitForSeconds(
+                        replacementDelay
+                    );
+                }
+            }
+
+            // MODE 2:
+            // Respawning disabled.
+            // Spawn maxBats total, then stop.
+            else
+            {
+                if (totalBatsSpawned >= maxBats)
+                {
+                    Debug.Log(
+                        gameObject.name +
+                        ": All bats spawned. " +
+                        "Respawning disabled."
+                    );
+
+                    spawnRoutine = null;
+                    yield break;
+                }
+
                 SpawnBat();
 
                 yield return new WaitForSeconds(
                     spawnInterval
-                );
-            }
-            else
-            {
-                yield return new WaitForSeconds(
-                    replacementDelay
                 );
             }
         }
@@ -98,7 +139,10 @@ public class BatCaveSpawner : MonoBehaviour
 
         activeBats.Add(newBat);
 
-        // NEW: Temporarily disable chasing.
+        // Track how many bats have spawned.
+        totalBatsSpawned++;
+
+        // Temporarily disable chasing.
         BatFollow batFollow =
             newBat.GetComponent<BatFollow>();
 
@@ -116,12 +160,11 @@ public class BatCaveSpawner : MonoBehaviour
 
         Debug.Log(
             gameObject.name +
-            " spawned a bat! Active bats: " +
-            activeBats.Count
+            " spawned a bat! Total spawned: " +
+            totalBatsSpawned
         );
     }
 
-    // NEW: Wait before allowing the bat to chase.
     private IEnumerator EnableBatFollowAfterDelay(
         GameObject bat,
         BatFollow batFollow)

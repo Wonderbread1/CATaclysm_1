@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using System.Collections;
 
@@ -22,33 +21,48 @@ public class BatWaveSpawner : MonoBehaviour
     [Header("Key Reward")]
     public GameObject keyPrefab;
 
+    [Header("Persistence")]
+    [Tooltip("Unique for each separate encounter. Keep Level1_BatWaves for Level 1.")]
+    public string encounterId = "Level1_BatWaves";
+
     private GameObject[] activeBats;
     private int currentWave = 0;
     private bool waitingForNextWave = false;
     private bool finished = false;
     private float waveTimer = 0f;
-
     private Vector3 lastBatPosition;
+    private GameProgressManager.WaveProgress savedProgress;
 
-    void Start()
+    private void Start()
     {
+        savedProgress = GameProgressManager.EnsureInstance().GetWaveProgress(encounterId);
+        currentWave = Mathf.Clamp(savedProgress.completedWaves, 0, totalWaves);
+
+        if (savedProgress.encounterFinished || currentWave >= totalWaves)
+        {
+            finished = true;
+            RestoreKeyIfNeeded();
+            Debug.Log("Bat waves already completed: " + encounterId);
+            return;
+        }
+
+        // A partly finished wave is replayed; completed waves stay completed.
         StartCoroutine(DelayedFirstWave());
     }
 
-    IEnumerator DelayedFirstWave()
+    private IEnumerator DelayedFirstWave()
     {
         yield return new WaitForSeconds(initialSpawnDelay);
-
-        SpawnWave();
+        if (!finished)
+            SpawnWave();
     }
 
-    void Update()
+    private void Update()
     {
         if (finished || activeBats == null)
             return;
 
         int livingBats = 0;
-
         foreach (GameObject bat in activeBats)
         {
             if (bat != null)
@@ -61,21 +75,26 @@ public class BatWaveSpawner : MonoBehaviour
         if (livingBats > 0)
             return;
 
-        if (currentWave >= totalWaves)
-        {
-            finished = true;
-            DropKey();
-            return;
-        }
-
         if (!waitingForNextWave)
         {
+            // Only save waves after ALL their bats have died.
+            savedProgress.completedWaves = Mathf.Max(
+                savedProgress.completedWaves, currentWave);
+
+            if (currentWave >= totalWaves)
+            {
+                finished = true;
+                savedProgress.encounterFinished = true;
+                savedProgress.keyDropPosition = lastBatPosition;
+                DropKey();
+                return;
+            }
+
             waitingForNextWave = true;
             waveTimer = timeBetweenWaves;
         }
 
         waveTimer -= Time.deltaTime;
-
         if (waveTimer <= 0f)
         {
             waitingForNextWave = false;
@@ -83,11 +102,10 @@ public class BatWaveSpawner : MonoBehaviour
         }
     }
 
-    void SpawnWave()
+    private void SpawnWave()
     {
         if (batPrefab == null || spawnPoints == null ||
-            spawnPoints.Length == 0 || batsPerWave <= 0 ||
-            totalWaves <= 0)
+            spawnPoints.Length == 0 || batsPerWave <= 0 || totalWaves <= 0)
         {
             Debug.LogWarning("Bat spawner setup is incomplete!");
             enabled = false;
@@ -96,53 +114,36 @@ public class BatWaveSpawner : MonoBehaviour
 
         currentWave++;
         activeBats = new GameObject[batsPerWave];
-
         Debug.Log("Starting bat wave " + currentWave);
 
         for (int i = 0; i < batsPerWave; i++)
         {
             int randomPoint = Random.Range(0, spawnPoints.Length);
             Transform spawn = spawnPoints[randomPoint];
+            if (spawn == null)
+                continue;
 
-            Vector3 spawnPosition = FindSpawnPosition(
-                spawn.position,
-                i
-            );
-
-            activeBats[i] = Instantiate(
-                batPrefab,
-                spawnPosition,
-                spawn.rotation
-            );
+            Vector3 spawnPosition = FindSpawnPosition(spawn.position, i);
+            activeBats[i] = Instantiate(batPrefab, spawnPosition, spawn.rotation);
         }
     }
 
-    Vector3 FindSpawnPosition(Vector3 center, int batIndex)
+    private Vector3 FindSpawnPosition(Vector3 center, int batIndex)
     {
-        // First bat can spawn directly at its entrance.
         if (batIndex == 0)
             return center;
 
-        // Try nearby positions until there's enough spacing.
         for (int attempt = 0; attempt < 30; attempt++)
         {
             Vector2 offset = Random.insideUnitCircle * 1.5f;
-
-            Vector3 candidate = center + new Vector3(
-                offset.x,
-                offset.y,
-                0f
-            );
-
+            Vector3 candidate = center + new Vector3(offset.x, offset.y, 0f);
             bool tooClose = false;
 
             for (int j = 0; j < batIndex; j++)
             {
                 if (activeBats[j] != null &&
-                    Vector2.Distance(
-                        candidate,
-                        activeBats[j].transform.position
-                    ) < minimumBatSpacing)
+                    Vector2.Distance(candidate, activeBats[j].transform.position)
+                    < minimumBatSpacing)
                 {
                     tooClose = true;
                     break;
@@ -153,27 +154,22 @@ public class BatWaveSpawner : MonoBehaviour
                 return candidate;
         }
 
-        // Fallback: use an unused entrance if possible.
         foreach (Transform point in spawnPoints)
         {
             if (point == null)
                 continue;
 
             bool tooClose = false;
-
             for (int j = 0; j < batIndex; j++)
             {
                 if (activeBats[j] != null &&
-                    Vector2.Distance(
-                        point.position,
-                        activeBats[j].transform.position
-                    ) < minimumBatSpacing)
+                    Vector2.Distance(point.position, activeBats[j].transform.position)
+                    < minimumBatSpacing)
                 {
                     tooClose = true;
                     break;
                 }
             }
-
             if (!tooClose)
                 return point.position;
         }
@@ -182,17 +178,37 @@ public class BatWaveSpawner : MonoBehaviour
         return center;
     }
 
-    void DropKey()
+    private void DropKey()
     {
-        Debug.Log("Final bat defeated! Dropping Level 1 key.");
+        if (savedProgress.keyCollected)
+            return;
 
-        if (keyPrefab != null)
+        savedProgress.keyDropped = true;
+        SpawnSavedKey();
+    }
+
+    private void RestoreKeyIfNeeded()
+    {
+        if (savedProgress.keyDropped && !savedProgress.keyCollected)
+            SpawnSavedKey();
+    }
+
+    private void SpawnSavedKey()
+    {
+        if (keyPrefab == null)
         {
-            Instantiate(
-                keyPrefab,
-                lastBatPosition,
-                Quaternion.identity
-            );
+            Debug.LogWarning("BatWaveSpawner: Key prefab missing!");
+            return;
         }
+
+        PlayerKeyInventory inventory = FindFirstObjectByType<PlayerKeyInventory>();
+        if (inventory != null && inventory.hasLevel1Key)
+        {
+            savedProgress.keyCollected = true;
+            return;
+        }
+
+        Instantiate(keyPrefab, savedProgress.keyDropPosition, Quaternion.identity);
+        Debug.Log("Level 1 key spawned at " + savedProgress.keyDropPosition);
     }
 }

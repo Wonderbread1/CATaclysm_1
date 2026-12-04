@@ -6,16 +6,11 @@ public class PlayerItemInventory : MonoBehaviour
     [Header("Consumable Inventory")]
     public int tntCount = 0;
     public int bandageCount = 0;
-
-    //NEW: Antidote Inventory
     public int antidoteCount = 0;
 
     [Header("Maximum Carrying Capacity")]
     public int maxTNT = 2;
     public int maxBandages = 3;
-
-    //NEW: Antidote Stack Limit
-    //InventoryManager handles the per-slot limit.
     public int maxAntidotesPerSlot = 2;
 
     [Header("Bandage Healing")]
@@ -26,23 +21,21 @@ public class PlayerItemInventory : MonoBehaviour
     public InventoryManager inventoryManager;
     public InventorySelector inventorySelector;
 
-    //NEW: Backpack Inventory Expansion
+    [Header("Backpack Expansion")]
     public InventoryExpansion inventoryExpansion;
 
-    //Drop Items
+    [Header("Drop Items")]
     public GameObject dynamitePrefab;
     public GameObject bandagePrefab;
     public Transform dropPoint;
-
-    //NEW: Antidote Drop Prefab
     public GameObject antidotePrefab;
 
-    void Awake()
+    private void Awake()
     {
         playerHealth = GetComponent<Health>();
     }
 
-    void Update()
+    private void Update()
     {
         if (Input.GetKeyDown(KeyCode.F))
         {
@@ -57,7 +50,6 @@ public class PlayerItemInventory : MonoBehaviour
 
     public bool CollectTNT()
     {
-        //NEW: Check Available Inventory Space
         if (inventoryManager == null ||
             !inventoryManager.TryPickUpItem("Dynamite"))
         {
@@ -74,7 +66,6 @@ public class PlayerItemInventory : MonoBehaviour
 
     public bool CollectBandage()
     {
-        //NEW: Only Collect If Inventory Has Room
         if (inventoryManager != null &&
             inventoryManager.TryPickUpItem("Bandage"))
         {
@@ -88,11 +79,10 @@ public class PlayerItemInventory : MonoBehaviour
         }
 
         Debug.Log("Cannot collect Bandage. Inventory full!");
+
         return false;
     }
 
-    //NEW: Collect Antidote
-    //Antidotes stack up to 2 per slot in InventoryManager.
     public bool CollectAntidote()
     {
         if (inventoryManager != null &&
@@ -108,12 +98,11 @@ public class PlayerItemInventory : MonoBehaviour
         }
 
         Debug.Log("Cannot collect Antidote. Inventory full!");
+
         return false;
     }
 
-    //NEW: Collect Backpack
-    //Backpacks immediately create another inventory slot.
-    //They do not occupy an existing inventory slot.
+    // Backpack collection now respects the 6-slot cap.
     public bool CollectBackpack()
     {
         if (inventoryExpansion == null)
@@ -125,24 +114,28 @@ public class PlayerItemInventory : MonoBehaviour
             return false;
         }
 
-        //Only allow collection if the expansion
-        //has the references needed to create a slot.
-        if (inventoryExpansion.inventoryContainer == null ||
-            inventoryExpansion.inventoryBoxPrefab == null ||
-            inventoryExpansion.inventoryManager == null)
+        // Check capacity BEFORE collecting the item.
+        if (!inventoryExpansion.CanAddBackpackSlot())
         {
-            Debug.LogWarning(
-                "InventoryExpansion is not configured!"
+            Debug.Log(
+                "Cannot collect backpack. Maximum slots reached!"
             );
 
             return false;
         }
 
-        inventoryExpansion.AddBackpackSlot();
+        // Only return true if a slot was really added.
+        bool collected =
+            inventoryExpansion.TryAddBackpackSlot();
 
-        Debug.Log("Backpack collected! Inventory expanded!");
+        if (collected)
+        {
+            Debug.Log(
+                "Backpack collected! Inventory expanded!"
+            );
+        }
 
-        return true;
+        return collected;
     }
 
     public bool UseTNT()
@@ -223,7 +216,9 @@ public class PlayerItemInventory : MonoBehaviour
         if (bandageCount <= 0)
         {
             if (inventoryManager != null)
+            {
                 inventoryManager.RemoveItem("Bandage");
+            }
         }
 
         Debug.Log(
@@ -233,11 +228,13 @@ public class PlayerItemInventory : MonoBehaviour
         return true;
     }
 
-    void DropCurrentSelectedItem()
+    private void DropCurrentSelectedItem()
     {
         if (inventorySelector == null ||
             inventoryManager == null)
+        {
             return;
+        }
 
         int currentIndex =
             inventorySelector.selectedIndex;
@@ -247,7 +244,9 @@ public class PlayerItemInventory : MonoBehaviour
 
         if (selectedItem == "Empty" ||
             selectedItem == "Sword")
+        {
             return;
+        }
 
         Vector3 drop_pos =
             transform.position + transform.forward * 1.5f;
@@ -267,14 +266,11 @@ public class PlayerItemInventory : MonoBehaviour
         {
             prefabToDrop = bandagePrefab;
         }
-
-        //NEW: Allow Antidotes To Be Dropped
         else if (selectedItem == "Antidote")
         {
             prefabToDrop = antidotePrefab;
         }
 
-        //NEW: Do Not Remove An Item If No Prefab Exists
         if (prefabToDrop == null)
         {
             Debug.LogWarning(
@@ -307,8 +303,6 @@ public class PlayerItemInventory : MonoBehaviour
             bandageCount =
                 Mathf.Max(0, bandageCount - 1);
         }
-
-        //NEW: Decrease Antidote Count When Dropped
         else if (selectedItem == "Antidote")
         {
             antidoteCount =

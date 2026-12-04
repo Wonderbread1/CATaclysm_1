@@ -565,4 +565,72 @@ public class InventoryManager : MonoBehaviour
 
         return false;
     }
+
+    // PERSISTENCE: Number of original and backpack slots.
+    public int GetTotalSlotCount()
+    {
+        return 3 + extraSlots.Count;
+    }
+
+    // PERSISTENCE: Amount in a particular inventory slot.
+    public int GetSlotStackCount(int index)
+    {
+        if (index == 0) return hasSword ? 1 : 0;
+
+        if (index == 1)
+        {
+            if (itemBox2 == "Bandage") return bandageCount2;
+            if (itemBox2 == "Antidote") return antidoteCount2;
+            return itemBox2 == "Empty" ? 0 : 1;
+        }
+
+        if (index == 2)
+        {
+            if (itemBox3 == "Bandage") return bandageCount3;
+            if (itemBox3 == "Antidote") return antidoteCount3;
+            return itemBox3 == "Empty" ? 0 : 1;
+        }
+
+        int extraIndex = index - 3;
+        if (extraIndex >= 0 && extraIndex < extraSlots.Count)
+            return extraSlots[extraIndex].count;
+
+        return 0;
+    }
+
+    // PERSISTENCE: Restore the exact contents of a slot.
+    public void RestoreSlotState(int index, string itemType, int count)
+    {
+        if (index == 0) return;
+
+        if (string.IsNullOrEmpty(itemType) || itemType == "Empty" || count <= 0)
+        {
+            itemType = "Empty";
+            count = 0;
+        }
+
+        if (index == 1)
+        {
+            itemBox2 = itemType;
+            bandageCount2 = itemType == "Bandage" ? count : 0;
+            antidoteCount2 = itemType == "Antidote" ? count : 0;
+        }
+        else if (index == 2)
+        {
+            itemBox3 = itemType;
+            bandageCount3 = itemType == "Bandage" ? count : 0;
+            antidoteCount3 = itemType == "Antidote" ? count : 0;
+        }
+        else if (index >= 3)
+        {
+            int extraIndex = index - 3;
+            if (extraIndex >= 0 && extraIndex < extraSlots.Count)
+            {
+                extraSlots[extraIndex].itemType = itemType;
+                extraSlots[extraIndex].count = count;
+            }
+        }
+
+        UpdateInventoryUI();
+    }
 }

@@ -253,8 +253,8 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: -0.0018516183, y: 0.08}
-  m_Radius: 0.04074186
+  m_Offset: {x: -0.0012558699, y: 0.08}
+  m_Radius: 0.10625094
 --- !u!50 &3341307393073461872
 Rigidbody2D:
   serializedVersion: 5
