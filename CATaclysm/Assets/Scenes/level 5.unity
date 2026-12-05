@@ -10338,6 +10338,54 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1348755637455592922, guid: b3fea4b3481f9bf42a54f1ccec8148c5, type: 3}
   m_PrefabInstance: {fileID: 351550087}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &351866239
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 351866241}
+  - component: {fileID: 351866240}
+  m_Layer: 0
+  m_Name: Key_Room Transition
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &351866240
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 351866239}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d362902362861347bf9b65e35848af3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LevelTransition
+  fadeScreen: {fileID: 532914077}
+  nextSceneName: key room
+  doorDelay: 1.5
+  fadeDuration: 1
+--- !u!4 &351866241
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 351866239}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1.55403, y: 32.35291, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &352658306
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -15641,6 +15689,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 720646466008385535, guid: 5744df48ddfa3804aa299ec2d24b0343, type: 3}
   m_PrefabInstance: {fileID: 531189982}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &532914077 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5671445191712274770, guid: d260c95e6c49fb845b9cfc476a47316a, type: 3}
+  m_PrefabInstance: {fileID: 1575879371}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
 --- !u!1001 &537941814
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -19141,7 +19200,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ThreeKeyDoor
   doorAnimator: {fileID: 675008746}
-  levelTransition: {fileID: 0}
+  levelTransition: {fileID: 351866240}
   unlockMode: 1
   insertedKeys: 0
 --- !u!95 &675008746 stripped
@@ -31053,6 +31112,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 92634218}
     m_Modifications:
+    - target: {fileID: 1931272748805350866, guid: 4fd85d0d58f5a8e46aa51c8e5a6ba1ef, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3636689960794610081, guid: 4fd85d0d58f5a8e46aa51c8e5a6ba1ef, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.007034728
@@ -35713,7 +35776,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SceneArrivalSpawn
   arrivalPointId: Level5_Top
   spawnPoint: {fileID: 2088555575}
-  player: {fileID: 0}
+  player: {fileID: 1575879378}
 --- !u!4 &1343141221
 Transform:
   m_ObjectHideFlags: 0
@@ -41801,7 +41864,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1488565351024830663, guid: d260c95e6c49fb845b9cfc476a47316a, type: 3}
       propertyPath: orthographic size
-      value: 0.703125
+      value: 0.84375
       objectReference: {fileID: 0}
     - target: {fileID: 1488565351024830663, guid: d260c95e6c49fb845b9cfc476a47316a, type: 3}
       propertyPath: m_NormalizedViewPortRect.y
@@ -57905,3 +57968,4 @@ SceneRoots:
   - {fileID: 1187647386}
   - {fileID: 1758172173}
   - {fileID: 685031196}
+  - {fileID: 351866241}
