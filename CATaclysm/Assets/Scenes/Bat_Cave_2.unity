@@ -1605,7 +1605,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LevelTransition
   fadeScreen: {fileID: 813674360}
   nextSceneName: 
-  doorDelay: 3
+  doorDelay: 1
   fadeDuration: 1
 --- !u!1001 &695788074
 PrefabInstance:

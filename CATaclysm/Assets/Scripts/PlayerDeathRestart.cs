@@ -8,6 +8,10 @@ public class PlayerDeathRestart : MonoBehaviour
     [Header("Restart Settings")]
     public float restartDelay = 2f;
 
+    [Header("Level 4 Return Respawn")]
+    public string returnSceneName = "level 4";
+    public string returnArrivalPointId = "Level4_Top";
+
     private Health playerHealth;
     private bool isRestarting = false;
 
@@ -42,8 +46,35 @@ public class PlayerDeathRestart : MonoBehaviour
 
         Time.timeScale = 1f;
 
-        SceneManager.LoadScene(
-            SceneManager.GetActiveScene().buildIndex
+        Scene currentScene = SceneManager.GetActiveScene();
+
+        GameProgressManager manager =
+            GameProgressManager.EnsureInstance();
+
+        bool hasObjectiveKey = false;
+
+        manager.TryGetObjectiveKeyState(
+            out hasObjectiveKey
         );
+
+        // Returning through Level 4 with the main key:
+        // Respawn at the upper entrance instead.
+        if (currentScene.name == returnSceneName &&
+            hasObjectiveKey)
+        {
+            ReturnDoor.pendingArrivalPointId =
+                returnArrivalPointId;
+
+            Debug.Log(
+                "Restarting Level 4 at return entrance."
+            );
+        }
+        else
+        {
+            // Normal restart in every other situation.
+            ReturnDoor.pendingArrivalPointId = "";
+        }
+
+        SceneManager.LoadScene(currentScene.buildIndex);
     }
 }

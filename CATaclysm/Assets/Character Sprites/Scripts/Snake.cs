@@ -36,10 +36,21 @@ public class Snake : MonoBehaviour
         last_pos = transform.position;
 
         rb = GetComponent<Rigidbody2D>();
-        if (player == null)
+
+        FindPlayer();
+    }
+
+    private void FindPlayer()
+    {
+        if (player != null)
+            return;
+
+        GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
+
+        if (playerObj != null)
         {
-            GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
-            if (playerObj != null) player = playerObj.transform;
+            player = playerObj.transform;
+            Debug.Log("Snake found player!");
         }
     }
 

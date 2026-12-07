@@ -35,11 +35,28 @@ public class PlayerItemInventory : MonoBehaviour
         playerHealth = GetComponent<Health>();
     }
 
+
     private void Update()
     {
         if (Input.GetKeyDown(KeyCode.Space))
         {
-            UseBandage();
+            if (inventoryManager != null &&
+                inventorySelector != null)
+            {
+                string selectedItem =
+                    inventoryManager.GetSelectedItemType(
+                        inventorySelector.selectedIndex
+                    );
+
+                if (selectedItem == "Bandage")
+                {
+                    UseBandage();
+                }
+                else if (selectedItem == "Antidote")
+                {
+                    UseAntidote();
+                }
+            }
         }
 
         if (Input.GetKeyDown(KeyCode.R))
@@ -47,6 +64,7 @@ public class PlayerItemInventory : MonoBehaviour
             DropCurrentSelectedItem();
         }
     }
+
 
     public bool CollectTNT()
     {
@@ -102,7 +120,6 @@ public class PlayerItemInventory : MonoBehaviour
         return false;
     }
 
-    // Backpack collection now respects the 6-slot cap.
     public bool CollectBackpack()
     {
         if (inventoryExpansion == null)
@@ -114,7 +131,6 @@ public class PlayerItemInventory : MonoBehaviour
             return false;
         }
 
-        // Check capacity BEFORE collecting the item.
         if (!inventoryExpansion.CanAddBackpackSlot())
         {
             Debug.Log(
@@ -124,7 +140,6 @@ public class PlayerItemInventory : MonoBehaviour
             return false;
         }
 
-        // Only return true if a slot was really added.
         bool collected =
             inventoryExpansion.TryAddBackpackSlot();
 
@@ -213,16 +228,77 @@ public class PlayerItemInventory : MonoBehaviour
         playerHealth.Heal(bandageHealAmount);
         bandageCount--;
 
-        if (bandageCount <= 0)
+        if (bandageCount <= 0 &&
+            inventoryManager != null)
         {
-            if (inventoryManager != null)
-            {
-                inventoryManager.RemoveItem("Bandage");
-            }
+            inventoryManager.RemoveItem("Bandage");
         }
 
         Debug.Log(
             "Bandage used! Remaining: " + bandageCount
+        );
+
+        return true;
+    }
+
+    // NEW: Cure snake venom with a selected antidote.
+    public bool UseAntidote()
+    {
+        if (inventoryManager == null ||
+            inventorySelector == null)
+        {
+            return false;
+        }
+
+        string currentItem =
+            inventoryManager.GetSelectedItemType(
+                inventorySelector.selectedIndex
+            );
+
+        if (currentItem != "Antidote")
+        {
+            return false;
+        }
+
+        if (antidoteCount <= 0)
+        {
+            Debug.Log("No antidotes available!");
+            return false;
+        }
+
+        if (playerHealth == null)
+        {
+            playerHealth = GetComponent<Health>();
+        }
+
+        if (playerHealth == null)
+        {
+            Debug.LogWarning(
+                "Player Health component not found!"
+            );
+
+            return false;
+        }
+
+        // Prevent wasting antidotes while healthy.
+        if (!playerHealth.isPoisoned)
+        {
+            Debug.Log("Cannot use antidote: not poisoned!");
+            return false;
+        }
+
+        // Gracie's Health.cs uses this exact spelling.
+        playerHealth.CurePosion();
+
+        antidoteCount--;
+
+        if (antidoteCount <= 0)
+        {
+            inventoryManager.RemoveItem("Antidote");
+        }
+
+        Debug.Log(
+            "Antidote used! Remaining: " + antidoteCount
         );
 
         return true;

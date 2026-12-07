@@ -1806,6 +1806,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2163727075240222595, guid: 3dfe96461e981b9489c320854e1ac731, type: 3}
+      propertyPath: caveID
+      value: Cave_1A
+      objectReference: {fileID: 0}
     - target: {fileID: 2724810205910573908, guid: 3dfe96461e981b9489c320854e1ac731, type: 3}
       propertyPath: m_LocalPosition.x
       value: 5.6895676
@@ -1850,6 +1854,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Cave_Standard
       objectReference: {fileID: 0}
+    - target: {fileID: 3103410128569368390, guid: 3dfe96461e981b9489c320854e1ac731, type: 3}
+      propertyPath: fadeScreen
+      value: 
+      objectReference: {fileID: 761682189}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3374,6 +3382,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2163727075240222595, guid: 3dfe96461e981b9489c320854e1ac731, type: 3}
+      propertyPath: caveID
+      value: Cave_1C
+      objectReference: {fileID: 0}
     - target: {fileID: 2724810205910573908, guid: 3dfe96461e981b9489c320854e1ac731, type: 3}
       propertyPath: m_LocalPosition.x
       value: -6.303463
@@ -3418,6 +3430,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Cave_Standard (2)
       objectReference: {fileID: 0}
+    - target: {fileID: 3103410128569368390, guid: 3dfe96461e981b9489c320854e1ac731, type: 3}
+      propertyPath: fadeScreen
+      value: 
+      objectReference: {fileID: 761682189}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -8195,6 +8211,53 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5294081049975956567, guid: 707c39e2afffacd49be0526d216961bc, type: 3}
   m_PrefabInstance: {fileID: 1225038345}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &513747438
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 513747440}
+  - component: {fileID: 513747439}
+  m_Layer: 0
+  m_Name: Level_1_return
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &513747439
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 513747438}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 463fa32527a26c7408001278efd70bb9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SceneArrivalSpawn
+  arrivalPointId: Level5_Top
+  spawnPoint: {fileID: 513747440}
+  player: {fileID: 1825627067}
+--- !u!4 &513747440
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 513747438}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.617, y: -1.627, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &514395131 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -2253911629886400664, guid: 45e22045121d7604fae38a990b9b6a96, type: 3}
@@ -11287,6 +11350,17 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1972419080}
   m_SourcePrefab: {fileID: 100100000, guid: ffa9303ccf991ea48bb0896ba7025c3d, type: 3}
+--- !u!114 &761682189 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5671445191712274770, guid: d260c95e6c49fb845b9cfc476a47316a, type: 3}
+  m_PrefabInstance: {fileID: 1825627066}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
 --- !u!1001 &765682939
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -12414,7 +12488,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2163727075240222595, guid: 3dfe96461e981b9489c320854e1ac731, type: 3}
       propertyPath: caveID
-      value: Cave_1_D
+      value: Cave_1D
       objectReference: {fileID: 0}
     - target: {fileID: 2724810205910573908, guid: 3dfe96461e981b9489c320854e1ac731, type: 3}
       propertyPath: m_LocalPosition.x
@@ -12460,6 +12534,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Cave_Standard (3)
       objectReference: {fileID: 0}
+    - target: {fileID: 3103410128569368390, guid: 3dfe96461e981b9489c320854e1ac731, type: 3}
+      propertyPath: fadeScreen
+      value: 
+      objectReference: {fileID: 761682189}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -24507,6 +24585,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2163727075240222595, guid: 3dfe96461e981b9489c320854e1ac731, type: 3}
+      propertyPath: caveID
+      value: Cave_1B
+      objectReference: {fileID: 0}
     - target: {fileID: 2724810205910573908, guid: 3dfe96461e981b9489c320854e1ac731, type: 3}
       propertyPath: m_LocalPosition.x
       value: -5.427035
@@ -24551,6 +24633,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Cave_Standard (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 3103410128569368390, guid: 3dfe96461e981b9489c320854e1ac731, type: 3}
+      propertyPath: fadeScreen
+      value: 
+      objectReference: {fileID: 761682189}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -25827,6 +25913,22 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1488565351024830663, guid: d260c95e6c49fb845b9cfc476a47316a, type: 3}
+      propertyPath: orthographic size
+      value: 0.703125
+      objectReference: {fileID: 0}
+    - target: {fileID: 1488565351024830663, guid: d260c95e6c49fb845b9cfc476a47316a, type: 3}
+      propertyPath: m_NormalizedViewPortRect.y
+      value: 0.0046296297
+      objectReference: {fileID: 0}
+    - target: {fileID: 1488565351024830663, guid: d260c95e6c49fb845b9cfc476a47316a, type: 3}
+      propertyPath: m_NormalizedViewPortRect.width
+      value: 1.3333334
+      objectReference: {fileID: 0}
+    - target: {fileID: 1488565351024830663, guid: d260c95e6c49fb845b9cfc476a47316a, type: 3}
+      propertyPath: m_NormalizedViewPortRect.height
+      value: 0.3333333
+      objectReference: {fileID: 0}
     - target: {fileID: 1894157884404451569, guid: d260c95e6c49fb845b9cfc476a47316a, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -25868,6 +25970,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d260c95e6c49fb845b9cfc476a47316a, type: 3}
+--- !u!4 &1825627067 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1342914853829139832, guid: d260c95e6c49fb845b9cfc476a47316a, type: 3}
+  m_PrefabInstance: {fileID: 1825627066}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1826873065 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 5115920200815209347, guid: f1a9403840a401648a49863b1389a6bd, type: 3}
@@ -30083,9 +30190,17 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2100000, guid: 827fa13d2925f1a499bd2fb9ee2f65a1, type: 2}
     - target: {fileID: 3612268014837493438, guid: 539d0a205bcd5e947aab48945b82265f, type: 3}
+      propertyPath: arrivalPointId
+      value: Opening_Return
+      objectReference: {fileID: 0}
+    - target: {fileID: 3612268014837493438, guid: 539d0a205bcd5e947aab48945b82265f, type: 3}
       propertyPath: levelTransition
       value: 
       objectReference: {fileID: 1895374891}
+    - target: {fileID: 3612268014837493438, guid: 539d0a205bcd5e947aab48945b82265f, type: 3}
+      propertyPath: requiresObjectiveKey
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 8580110888591624849, guid: 539d0a205bcd5e947aab48945b82265f, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0.305
@@ -31564,3 +31679,4 @@ SceneRoots:
   - {fileID: 1751531477}
   - {fileID: 253881665}
   - {fileID: 843904751}
+  - {fileID: 513747440}
